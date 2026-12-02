@@ -55,7 +55,7 @@
       <div class="hx__content">
         <p class="eyebrow" data-reveal>Lavandería a domicilio en León, Gto.</p>
         <h1 data-reveal>Pasamos por tu ropa. <span class="hl">Te la regresamos doblada.</span></h1>
-        <p class="lead" data-reveal>Agenda por WhatsApp y nosotros hacemos el resto: recogemos, lavamos, secamos, doblamos y te la llevamos. De lunes a sábado.</p>
+        <p class="lead" data-reveal>Agenda en línea y nosotros hacemos el resto: recogemos, lavamos, secamos, doblamos y te la llevamos. De lunes a sábado.</p>
         <div class="btn-row" data-reveal>
           <a class="btn" href="#agendar">Agendar recolección</a>
           <a class="btn btn--ghost" href="#zonas">¿Llegan a mi colonia?</a>
@@ -90,23 +90,28 @@
         <div data-reveal>
           <p class="eyebrow">Agenda tu recolección</p>
           <h2 class="h-2">Elige día y <span style="color:var(--lf-blue)">horario</span></h2>
-          <p class="lead">Llena tus datos y elige un rango de horario. Te llega todo listo a WhatsApp: solo envías el mensaje y te confirmamos la recolección.</p>
+          <p class="lead">Llena tus datos, elige el día y un rango de horario, y listo: tu solicitud llega directo a nuestra agenda de rutas. Te confirmamos por WhatsApp.</p>
           <p class="small muted">Recolectamos de lunes a sábado. Pedido mínimo $300.</p>
         </div>
-        <form class="form" data-wa-form="Hola Lavaforte, quiero agendar una recolección a domicilio." data-reveal>
+        <form class="form" data-fsm-form="https://fsm.zoho.com/fsm/v1/webforms/submit?fsmdigest=zkms115172000000027323c7ec42d9cd55da526f7fc963841cf4118b1e6528d49c27d8aba92783c584ad2b2af3eb4d23dbb458fdcb4ef11d242fe8afcebe9512f0e504fab93b8cee60170f4b1ca7" data-wa-form="Hola Lavaforte, quiero agendar una recolección a domicilio." data-reveal>
           <div class="row">
             <label>Nombre<input name="nombre" required autocomplete="name" /></label>
+            <label>WhatsApp<input name="telefono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +()\-]{10,}" placeholder="477 123 4567" /></label>
+          </div>
+          <div class="row">
             <label>Colonia<select name="colonia" required><option value="">Elige tu colonia</option><option>Arbide</option><option>Buenaventura</option><option>Cañada del Refugio</option><option>Del Moral</option><option>Futurama Monterrey</option><option>Hidalgo</option><option>Industrial Hidalgo</option><option>Lagunillas</option><option>Los Laureles</option><option>Los Paraísos</option><option>Michoacán</option><option>Obrera</option><option>Panorama</option><option>Portones del Moral</option><option>Valle de León</option><option>Valle del Campestre</option><option>Otra (la escribo abajo)</option></select></label>
+            <label>Correo (opcional)<input name="correo" type="email" autocomplete="email" placeholder="para mandarte tu nota" /></label>
           </div>
           <label>Calle, número y referencias<input name="direccion" required autocomplete="street-address" placeholder="Ej. Blvd. Hidalgo 123, portón negro" /></label>
           <div class="row">
-            <label>Día<select name="dia" required><option value="">Elige el día</option><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option></select></label>
+            <label>Día<input name="fecha" type="date" required /></label>
             <label>Horario<select name="horario" required><option value="">Elige el horario</option><option>10:00 a 12:00</option><option>12:00 a 14:00</option><option>14:00 a 16:00</option><option>16:00 a 18:00</option></select></label>
           </div>
           <label>¿Qué vamos a lavar?<select name="servicio"><option>Ropa por kilo</option><option>Edredones o cobijas</option><option>Planchado</option><option>Tintorería</option><option>Varios</option></select></label>
           <label>Notas<textarea name="notas" rows="2" placeholder="Cuántas bolsas, otra colonia, algo que debamos saber"></textarea></label>
-          <button class="btn" type="submit">Agendar por WhatsApp</button>
-          <p class="note">Te confirmamos el horario por WhatsApp en horario de oficina (lun a vie, 9 a 18 h).</p>
+          <input name="empresa" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px" />
+          <button class="btn" type="submit">Agendar recolección</button>
+          <p class="note" data-form-msg>Recolectamos de lunes a sábado. Te confirmamos por WhatsApp en horario de oficina (lun a vie, 9 a 18 h).</p>
         </form>
       </div>
     </section>

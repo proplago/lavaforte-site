@@ -230,20 +230,94 @@
     els.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  // Formularios → WhatsApp con el resumen (sin backend todavía)
-  document.querySelectorAll("form[data-wa-form]").forEach(function (form) {
+  // Formularios → WhatsApp con el resumen
+  function waSummary(form) {
+    var lines = [form.getAttribute("data-wa-form")];
+    form.querySelectorAll("input,select,textarea").forEach(function (f) {
+      if (!f.name || !f.value || f.name === "empresa") return;
+      var label = f.closest("label");
+      var name = label ? label.firstChild.textContent.trim() : f.name;
+      lines.push("• " + name + ": " + f.value.trim());
+    });
+    return lines.join("\n");
+  }
+
+  // Recolección a domicilio → webform de Zoho FSM (crea la Solicitud en la
+  // agenda). Si Zoho no responde, el mismo resumen se abre en WhatsApp.
+  var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  document.querySelectorAll("form[data-fsm-form]").forEach(function (form) {
+    var fecha = form.elements.fecha, msg = form.querySelector("[data-form-msg]"), btn = form.querySelector("button[type=submit]");
+    if (fecha) {
+      var t = new Date(); t.setDate(t.getDate() + 1);
+      if (t.getDay() === 0) t.setDate(t.getDate() + 1);
+      fecha.min = ymd(t);
+      var mx = new Date(); mx.setDate(mx.getDate() + 30); fecha.max = ymd(mx);
+      fecha.addEventListener("input", function () {
+        var d = fecha.value ? new Date(fecha.value + "T12:00:00") : null;
+        fecha.setCustomValidity(d && d.getDay() === 0 ? "Los domingos no hay ruta. Elige de lunes a sábado." : "");
+      });
+    }
+    if (/[?&]agendado=1/.test(location.search) && msg) msg.textContent = "¡Listo! Recibimos tu solicitud. Te confirmamos por WhatsApp.";
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (!form.reportValidity()) return;
-      var lines = [form.getAttribute("data-wa-form")];
-      form.querySelectorAll("input,select,textarea").forEach(function (f) {
-        if (!f.name || !f.value) return;
-        var label = f.closest("label");
-        var name = label ? label.firstChild.textContent.trim() : f.name;
-        lines.push("• " + name + ": " + f.value.trim());
-      });
+      var f = form.elements, v = function (n) { return f[n] ? String(f[n].value || "").trim() : ""; };
+      if (v("empresa")) return;
+      var tel = v("telefono").replace(/\D/g, "").slice(-10);
+      var d = new Date(v("fecha") + "T12:00:00");
+      var dia = DIAS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+      var hora = v("horario"), h = parseInt(hora, 10);
+      var parts = v("nombre").split(/\s+/), last = parts.length > 1 ? parts.pop() : parts[0];
+      var fd = new FormData();
+      fd.set("Summary", "Recolección a domicilio · " + v("colonia") + " · " + dia + " " + hora);
+      fd.set("Contact_Firstname", parts.length && last !== parts[0] ? parts.join(" ") : "");
+      fd.set("Contact_Lastname", last);
+      // FSM pide correo; si no lo dan, uno interno ligado al teléfono.
+      fd.set("Email", v("correo") || ("wa" + tel + "@sin-correo.lavaforte.com.mx"));
+      fd.set("Phone", tel);
+      fd.set("Service_Street_1", v("direccion"));
+      fd.set("Service_Street_2", v("colonia"));
+      fd.set("Service_City", "León");
+      fd.set("Service_State", "Guanajuato");
+      fd.set("Service_Country", "México");
+      fd.set("Billing_Street_1", v("direccion"));
+      fd.set("Billing_City", "León");
+      fd.set("Billing_State", "Guanajuato");
+      fd.set("Billing_Country", "México");
+      fd.set("Preferred_Date_1", v("fecha"));
+      fd.set("Preferred_Time", h < 12 ? "Morning" : h < 16 ? "Afternoon" : "Evening");
+      fd.set("Preference_Note", ("Horario: " + hora + ". Servicio: " + v("servicio") + "." + (v("notas") ? " Notas: " + v("notas") : "")).slice(0, 250));
+      fd.set("Territory", "40916000000351182");
+      fd.set("fsmUniqueKey", "");
+      fd.set("timeZoneOffset", new Date().getTimezoneOffset());
+      fd.set("locationUrl", location.href);
+      var wa = waLink(waSummary(form));
+      btn.disabled = true; btn.textContent = "Enviando…";
+      fetch(form.getAttribute("data-fsm-form"), { method: "POST", body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || res.status !== "success") throw new Error((res && res.message) || "fsm");
+          track("lead");
+          form.innerHTML = '<div class="form-ok"><p class="eyebrow">Solicitud recibida</p><h3 class="h-3">¡Listo, ' + parts.concat(last === parts[0] ? [] : [last])[0].replace(/[<>&"]/g, "") + '!</h3>' +
+            '<p>Quedó en nuestra agenda para el <b>' + dia + '</b>, de <b>' + hora + '</b>. Te confirmamos por WhatsApp en horario de oficina.</p>' +
+            '<a class="btn btn--ghost" href="' + wa + '" target="_blank" rel="noopener">Avisar también por WhatsApp</a></div>';
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = "Agendar recolección";
+          if (msg) msg.textContent = "No pudimos guardar tu solicitud. Te llevamos a WhatsApp con tus datos para agendarla.";
+          track("lead");
+          setTimeout(function () { location.href = wa; }, 900);
+        });
+    });
+  });
+
+  document.querySelectorAll("form[data-wa-form]:not([data-fsm-form])").forEach(function (form) {
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!form.reportValidity()) return;
       track("lead");
-      window.open(waLink(lines.join("\n")), "_blank", "noopener");
+      window.open(waLink(waSummary(form)), "_blank", "noopener");
     });
   });
 
