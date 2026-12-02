@@ -489,7 +489,7 @@ PAGES = [
                                 "areaServed": {"@type": "City", "name": "León, Guanajuato"},
                                 "audience": [{"@type": "BusinessAudience", "name": n} for n in ["Hoteles", "Hospitales", "Lavanderías de autoservicio"]]},
                           faq_schema(FAQ_TECNICO), crumbs(("Inicio", ""), ("Servicio técnico", "servicio-tecnico.html"))], priority="0.9"),
-    dict(file="servicio-a-domicilio.html", nav="clientes", strip=None, dock=("Agendar", "#como-funciona"), og_image="encargo-doblado", body=page_domicilio, conv="domicilio",
+    dict(file="servicio-a-domicilio.html", nav="clientes", strip=None, dock=("Agendar", "#agendar"), og_image="encargo-doblado", body=page_domicilio, conv="domicilio",
          wa="Hola Lavaforte, quiero agendar una recolección a domicilio. Mi colonia es: ",
          title="Lavandería a domicilio en León | Recolección y entrega | Lavaforte",
          desc="Pasamos por tu ropa y te la regresamos lavada, seca y doblada. De lunes a sábado en León. Desde $30/kg. Agenda por WhatsApp.",

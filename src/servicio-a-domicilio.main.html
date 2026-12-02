@@ -8,7 +8,7 @@
         <h1 data-reveal>Pasamos por tu ropa. <span class="hl">Te la regresamos doblada.</span></h1>
         <p class="lead" data-reveal>Agenda por WhatsApp y nosotros hacemos el resto: recogemos, lavamos, secamos, doblamos y te la llevamos. De lunes a sábado.</p>
         <div class="btn-row" data-reveal>
-          <a class="btn" href="#" data-wa="Hola Lavaforte, quiero agendar una recolección a domicilio. Mi colonia es: ">Agendar recolección</a>
+          <a class="btn" href="#agendar">Agendar recolección</a>
           <a class="btn btn--ghost" href="#zonas">¿Llegan a mi colonia?</a>
         </div>
         <div class="chips" data-stagger>
@@ -31,6 +31,34 @@
           <div class="flow__item" data-reveal="zoom"><figure class="ph"><img src="{{IMG:edredones}}" alt="Edredón listo para recolección" width="1200" height="1500" loading="lazy" /></figure><h3>Pasamos por ella</h3><p>Te confirmamos el día y la hora. Recogemos de lunes a sábado, de 10:00 a 18:00.</p></div>
           <div class="flow__item" data-reveal="zoom"><figure class="ph"><img src="{{IMG:encargo-doblado}}" alt="Ropa limpia doblada lista para entregar" width="1200" height="800" loading="lazy" /></figure><h3>Te la regresamos</h3><p>Lavada, seca y doblada, en tu puerta. Te avisamos por WhatsApp antes de llegar.</p></div>
         </div>
+      </div>
+    </section>
+
+
+    <!-- AGENDAR -->
+    <section class="section section--muted" id="agendar">
+      <div class="container split">
+        <div data-reveal>
+          <p class="eyebrow">Agenda tu recolección</p>
+          <h2 class="h-2">Elige día y <span style="color:var(--lf-blue)">horario</span></h2>
+          <p class="lead">Llena tus datos y elige un rango de horario. Te llega todo listo a WhatsApp: solo envías el mensaje y te confirmamos la recolección.</p>
+          <p class="small muted">Recolectamos de lunes a sábado. Pedido mínimo $300.</p>
+        </div>
+        <form class="form" data-wa-form="Hola Lavaforte, quiero agendar una recolección a domicilio." data-reveal>
+          <div class="row">
+            <label>Nombre<input name="nombre" required autocomplete="name" /></label>
+            <label>Colonia<select name="colonia" required><option value="">Elige tu colonia</option><option>Arbide</option><option>Buenaventura</option><option>Cañada del Refugio</option><option>Del Moral</option><option>Futurama Monterrey</option><option>Hidalgo</option><option>Industrial Hidalgo</option><option>Lagunillas</option><option>Los Laureles</option><option>Los Paraísos</option><option>Michoacán</option><option>Obrera</option><option>Panorama</option><option>Portones del Moral</option><option>Valle de León</option><option>Valle del Campestre</option><option>Otra (la escribo abajo)</option></select></label>
+          </div>
+          <label>Calle, número y referencias<input name="direccion" required autocomplete="street-address" placeholder="Ej. Blvd. Hidalgo 123, portón negro" /></label>
+          <div class="row">
+            <label>Día<select name="dia" required><option value="">Elige el día</option><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option></select></label>
+            <label>Horario<select name="horario" required><option value="">Elige el horario</option><option>10:00 a 12:00</option><option>12:00 a 14:00</option><option>14:00 a 16:00</option><option>16:00 a 18:00</option></select></label>
+          </div>
+          <label>¿Qué vamos a lavar?<select name="servicio"><option>Ropa por kilo</option><option>Edredones o cobijas</option><option>Planchado</option><option>Tintorería</option><option>Varios</option></select></label>
+          <label>Notas<textarea name="notas" rows="2" placeholder="Cuántas bolsas, otra colonia, algo que debamos saber"></textarea></label>
+          <button class="btn" type="submit">Agendar por WhatsApp</button>
+          <p class="note">Te confirmamos el horario por WhatsApp en horario de oficina (lun a vie, 9 a 18 h).</p>
+        </form>
       </div>
     </section>
 
