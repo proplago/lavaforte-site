@@ -1,0 +1,37 @@
+<main id="main">
+    <section class="section section--muted" id="agendar" style="padding-top:clamp(28px,5vw,56px)">
+      <div class="container split">
+        <div data-reveal>
+          <p class="small"><a href="servicio-a-domicilio.html">← Lavandería a domicilio</a></p>
+          <p class="eyebrow">Recolección a domicilio · León</p>
+          <h1 class="h-2">Agenda tu <span style="color:var(--lf-blue)">recolección</span></h1>
+          <p class="lead">Elige día y horario. Tu solicitud entra directo a nuestra ruta y te confirmamos por WhatsApp.</p>
+          <ul class="checklist" style="margin-top:18px">
+            <li><span><b>$30/kg</b> lavada, seca y doblada. Mínimo $300.</span></li>
+            <li><span>Lunes a sábado, de 10:00 a 18:00.</span></li>
+            <li><span>Te avisamos por WhatsApp antes de llegar.</span></li>
+          </ul>
+        </div>
+        <form class="form" data-fsm-form="https://fsm.zoho.com/fsm/v1/webforms/submit?fsmdigest=zkms115172000000027323c7ec42d9cd55da526f7fc963841cf4118b1e6528d49c27d8aba92783c584ad2b2af3eb4d23dbb458fdcb4ef11d242fe8afcebe9512f0e504fab93b8cee60170f4b1ca7" data-wa-form="Hola Lavaforte, quiero agendar una recolección a domicilio.">
+          <div class="row">
+            <label>Nombre<input name="nombre" required autocomplete="name" /></label>
+            <label>WhatsApp<input name="telefono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +()\-]{10,}" placeholder="477 123 4567" /></label>
+          </div>
+          <div class="row">
+            <label>Colonia<select name="colonia" required><option value="">Elige tu colonia</option><option>Arbide</option><option>Buenaventura</option><option>Cañada del Refugio</option><option>Del Moral</option><option>Futurama Monterrey</option><option>Hidalgo</option><option>Industrial Hidalgo</option><option>Lagunillas</option><option>Los Laureles</option><option>Los Paraísos</option><option>Michoacán</option><option>Obrera</option><option>Panorama</option><option>Portones del Moral</option><option>Valle de León</option><option>Valle del Campestre</option><option>Otra (la escribo abajo)</option></select></label>
+            <label>Correo (opcional)<input name="correo" type="email" autocomplete="email" placeholder="para mandarte tu nota" /></label>
+          </div>
+          <label>Calle, número y referencias<input name="direccion" required autocomplete="street-address" placeholder="Ej. Blvd. Hidalgo 123, portón negro" /></label>
+          <div class="row">
+            <label>Día<input name="fecha" type="date" required /></label>
+            <label>Horario<select name="horario" required><option value="">Elige el horario</option><option>10:00 a 12:00</option><option>12:00 a 14:00</option><option>14:00 a 16:00</option><option>16:00 a 18:00</option></select></label>
+          </div>
+          <label>¿Qué vamos a lavar?<select name="servicio"><option>Ropa por kilo</option><option>Edredones o cobijas</option><option>Planchado</option><option>Tintorería</option><option>Varios</option></select></label>
+          <label>Notas<textarea name="notas" rows="2" placeholder="Cuántas bolsas, otra colonia, algo que debamos saber"></textarea></label>
+          <input name="empresa" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px" />
+          <button class="btn" type="submit">Agendar recolección</button>
+          <p class="note" data-form-msg>Te confirmamos por WhatsApp en horario de oficina (lun a vie, 9 a 18 h).</p>
+        </form>
+      </div>
+    </section>
+  </main>

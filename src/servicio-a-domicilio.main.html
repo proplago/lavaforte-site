@@ -1,105 +1,51 @@
 <main id="main">
     <!-- HERO -->
-    <section class="hx ph">
+    <section class="hx hx--short ph">
       <div class="hx__bg" data-parallax="0.18"><img src="{{IMG:encargo-doblado}}" alt="Ropa limpia doblada lista para entregar a domicilio" width="1200" height="800" fetchpriority="high" /></div>
       <div class="bubbles" data-bubbles="right" aria-hidden="true"></div>
       <div class="hx__content">
         <p class="eyebrow" data-reveal>Lavandería a domicilio en León, Gto.</p>
         <h1 data-reveal>Pasamos por tu ropa. <span class="hl">Te la regresamos doblada.</span></h1>
-        <p class="lead" data-reveal>Agenda en línea y nosotros hacemos el resto: recogemos, lavamos, secamos, doblamos y te la llevamos. De lunes a sábado.</p>
+        <p class="lead" data-reveal>Recogemos en tu puerta, lavamos, secamos, doblamos y te la llevamos de vuelta. De lunes a sábado.</p>
         <div class="btn-row" data-reveal>
-          <a class="btn" href="#agendar">Agendar recolección</a>
-          <a class="btn btn--ghost" href="#zonas">¿Llegan a mi colonia?</a>
+          <a class="btn" href="agendar-recoleccion.html">Agendar recolección</a>
         </div>
         <div class="chips" data-stagger>
-          <span class="chip">Desde $30/kg</span><span class="chip">Lunes a sábado</span><span class="chip">Lavada, seca y doblada</span>
+          <span class="chip">$30/kg</span><span class="chip">Lun a sáb, 10 a 18 h</span><span class="chip">Agenda en 1 minuto</span>
         </div>
       </div>
-      <span class="scroll-cue" aria-hidden="true"></span>
     </section>
 
     <!-- CÓMO FUNCIONA -->
     <section class="section section--dark" id="como-funciona">
-      <div class="bubbles" data-bubbles="left" aria-hidden="true"></div>
       <div class="container" style="position:relative;z-index:2">
         <div class="section-head" data-reveal>
           <p class="eyebrow">Cómo funciona</p>
           <h2 class="h-2">Tres pasos y listo</h2>
         </div>
-        <div class="flow">
-          <div class="flow__item" data-reveal="zoom"><figure class="ph"><img src="{{IMG:cliente-app}}" alt="Clienta escribiendo por WhatsApp desde su celular" width="1200" height="800" loading="lazy" /></figure><h3>Escríbenos</h3><p>Dinos tu colonia y qué quieres lavar: ropa por kilo, edredones, planchado o tintorería.</p></div>
-          <div class="flow__item" data-reveal="zoom"><figure class="ph"><img src="{{IMG:edredones}}" alt="Edredón listo para recolección" width="1200" height="1500" loading="lazy" /></figure><h3>Pasamos por ella</h3><p>Te confirmamos el día y la hora. Recogemos de lunes a sábado, de 10:00 a 18:00.</p></div>
-          <div class="flow__item" data-reveal="zoom"><figure class="ph"><img src="{{IMG:encargo-doblado}}" alt="Ropa limpia doblada lista para entregar" width="1200" height="800" loading="lazy" /></figure><h3>Te la regresamos</h3><p>Lavada, seca y doblada, en tu puerta. Te avisamos por WhatsApp antes de llegar.</p></div>
+        <div class="grid grid--3 steps" data-stagger>
+          <div class="step"><h3 class="h-3">Agenda en línea</h3><p>Elige el día y un rango de dos horas.</p></div>
+          <div class="step"><h3 class="h-3">Pasamos por ella</h3><p>Te avisamos por WhatsApp antes de llegar.</p></div>
+          <div class="step"><h3 class="h-3">Te la regresamos</h3><p>Lavada, seca y doblada, en tu puerta.</p></div>
         </div>
       </div>
     </section>
 
-
-    <!-- AGENDAR -->
-    <section class="section section--muted" id="agendar">
-      <div class="container split">
-        <div data-reveal>
-          <p class="eyebrow">Agenda tu recolección</p>
-          <h2 class="h-2">Elige día y <span style="color:var(--lf-blue)">horario</span></h2>
-          <p class="lead">Llena tus datos, elige el día y un rango de horario, y listo: tu solicitud llega directo a nuestra agenda de rutas. Te confirmamos por WhatsApp.</p>
-          <p class="small muted">Recolectamos de lunes a sábado. Pedido mínimo $300.</p>
-        </div>
-        <form class="form" data-fsm-form="https://fsm.zoho.com/fsm/v1/webforms/submit?fsmdigest=zkms115172000000027323c7ec42d9cd55da526f7fc963841cf4118b1e6528d49c27d8aba92783c584ad2b2af3eb4d23dbb458fdcb4ef11d242fe8afcebe9512f0e504fab93b8cee60170f4b1ca7" data-wa-form="Hola Lavaforte, quiero agendar una recolección a domicilio." data-reveal>
-          <div class="row">
-            <label>Nombre<input name="nombre" required autocomplete="name" /></label>
-            <label>WhatsApp<input name="telefono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +()\-]{10,}" placeholder="477 123 4567" /></label>
-          </div>
-          <div class="row">
-            <label>Colonia<select name="colonia" required><option value="">Elige tu colonia</option><option>Arbide</option><option>Buenaventura</option><option>Cañada del Refugio</option><option>Del Moral</option><option>Futurama Monterrey</option><option>Hidalgo</option><option>Industrial Hidalgo</option><option>Lagunillas</option><option>Los Laureles</option><option>Los Paraísos</option><option>Michoacán</option><option>Obrera</option><option>Panorama</option><option>Portones del Moral</option><option>Valle de León</option><option>Valle del Campestre</option><option>Otra (la escribo abajo)</option></select></label>
-            <label>Correo (opcional)<input name="correo" type="email" autocomplete="email" placeholder="para mandarte tu nota" /></label>
-          </div>
-          <label>Calle, número y referencias<input name="direccion" required autocomplete="street-address" placeholder="Ej. Blvd. Hidalgo 123, portón negro" /></label>
-          <div class="row">
-            <label>Día<input name="fecha" type="date" required /></label>
-            <label>Horario<select name="horario" required><option value="">Elige el horario</option><option>10:00 a 12:00</option><option>12:00 a 14:00</option><option>14:00 a 16:00</option><option>16:00 a 18:00</option></select></label>
-          </div>
-          <label>¿Qué vamos a lavar?<select name="servicio"><option>Ropa por kilo</option><option>Edredones o cobijas</option><option>Planchado</option><option>Tintorería</option><option>Varios</option></select></label>
-          <label>Notas<textarea name="notas" rows="2" placeholder="Cuántas bolsas, otra colonia, algo que debamos saber"></textarea></label>
-          <input name="empresa" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px" />
-          <button class="btn" type="submit">Agendar recolección</button>
-          <p class="note" data-form-msg>Recolectamos de lunes a sábado. Te confirmamos por WhatsApp en horario de oficina (lun a vie, 9 a 18 h).</p>
-        </form>
-      </div>
-    </section>
-
-    <!-- PRECIOS -->
-    <section class="section" id="precios">
-      <div class="container split">
-        <div data-reveal>
-          <p class="eyebrow">Precios</p>
-          <h2 class="h-2">Claro desde <span style="color:var(--lf-blue)">el principio</span></h2>
-          <p class="lead">Pesamos tu ropa en sucursal y te confirmamos el total por WhatsApp antes de entregarla.</p>
-          <div class="btn-row"><a class="btn" href="#" data-wa="Hola Lavaforte, quiero cotizar un servicio a domicilio.">Cotizar por WhatsApp</a></div>
-        </div>
-        <div class="bono" data-stagger>
-          <div class="bono__row bono__row--best"><span class="pay">Ropa por kilo</span><span class="get">$30/kg</span><span class="pct">Lavada, seca y doblada</span></div>
-          <div class="bono__row"><span class="pay">Pedido mínimo a domicilio</span><span class="get">$300</span><span class="pct">por recolección</span></div>
-          <div class="bono__row"><span class="pay">Edredones</span><span class="get">desde $85</span><span class="pct">individual a king</span></div>
-          <div class="bono__row"><span class="pay">Planchado</span><span class="get">por docena</span><span class="pct">o por pieza</span></div>
-          <div class="bono__row"><span class="pay">Tintorería</span><span class="get">desde $60</span><span class="pct">por prenda</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ZONAS -->
+    <!-- PRECIO Y ZONAS -->
     <section class="section section--muted" id="zonas">
       <div class="container split">
-        <div data-reveal>
-          <p class="eyebrow">Zonas de recolección</p>
-          <h2 class="h-2">Pasamos por estas colonias</h2>
-          <p class="lead">Nuestra ruta recorre el centro y el poniente de León todos los días, de lunes a sábado. Si tu colonia no aparece, escríbenos y te decimos si llegamos.</p>
-          <div class="btn-row"><a class="btn" href="#" data-wa="Hola Lavaforte, ¿llegan a mi colonia para recolección a domicilio? Mi colonia es: ">Preguntar por mi colonia</a></div>
+        <div data-reveal id="precio">
+          <p class="eyebrow">Precio</p>
+          <h2 class="h-2"><span style="color:var(--lf-blue)">$30</span> por kilo</h2>
+          <p class="lead">Lavada, seca y doblada. Pedido mínimo de $300 por recolección. Pesamos en sucursal y te confirmamos el total por WhatsApp antes de entregar.</p>
+          <p class="small muted">También edredones desde $85, tintorería desde $60 por prenda y planchado.</p>
         </div>
         <div data-reveal>
+          <p class="eyebrow">Zonas de recolección</p>
           <div class="chips">
             <span class="chip">Arbide</span><span class="chip">Obrera</span><span class="chip">Hidalgo</span><span class="chip">Industrial Hidalgo</span><span class="chip">Michoacán</span><span class="chip">Futurama Monterrey</span><span class="chip">Los Paraísos</span><span class="chip">Panorama</span><span class="chip">Del Moral</span><span class="chip">Portones del Moral</span><span class="chip">Valle de León</span><span class="chip">Cañada del Refugio</span><span class="chip">Buenaventura</span><span class="chip">Lagunillas</span><span class="chip">Los Laureles</span><span class="chip">Valle del Campestre</span>
           </div>
-          <p class="small muted" style="margin-top:14px">¿Estás más lejos? Deja tu ropa por encargo en cualquier <a href="index.html#sucursales">sucursal Lavaforte</a>, desde $30/kg.</p>
+          <p class="small muted" style="margin-top:14px">¿No ves tu colonia? <a href="#" data-wa="Hola Lavaforte, ¿llegan a mi colonia para recolección a domicilio? Mi colonia es: ">Pregúntanos por WhatsApp</a>.</p>
         </div>
       </div>
     </section>
@@ -109,23 +55,10 @@
       <div class="container">
         <div class="section-head center" data-reveal>
           <p class="eyebrow">Preguntas frecuentes</p>
-          <h2 class="h-2">Lo que más nos preguntan</h2>
+          <h2 class="h-2">Antes de agendar</h2>
         </div>
         <div class="faq" data-reveal></div>
-      </div>
-    </section>
-
-    <!-- CIERRE -->
-    <section class="section" style="padding-top:0">
-      <div class="container">
-        <div class="promo ph" data-reveal="zoom">
-          <img src="{{IMG:planchado}}" alt="Camisas planchadas listas para entrega" width="1200" height="1500" loading="lazy" />
-          <div class="promo__body">
-            <p class="eyebrow">Lavandería a domicilio</p>
-            <h2>Tu ropa limpia <span class="hl">sin salir de casa.</span></h2>
-            <div class="btn-row"><a class="btn" href="#agendar">Agendar recolección</a></div>
-          </div>
-        </div>
+        <div class="btn-row" style="justify-content:center;margin-top:28px" data-reveal><a class="btn" href="agendar-recoleccion.html">Agendar recolección</a></div>
       </div>
     </section>
   </main>
