@@ -20,7 +20,10 @@
     // labels: conversión de Ads por tipo de contacto. "clientes" = WhatsApp desde
     // páginas de lavandería; "direcciones" = clic en "Cómo llegar".
     ads: { id: "AW-11035918867", labels: { kiosoft: "CGm_CIPp2LYdEJOEq44p", tecnico: "SGtNCIbp2LYdEJOEq44p",
-                                          clientes: "_oCMCPenm8AdEJOEq44p", direcciones: "LnBkCPqnm8AdEJOEq44p" } },
+                                          clientes: "_oCMCPenm8AdEJOEq44p", direcciones: "LnBkCPqnm8AdEJOEq44p",
+                                          // Pendiente: crear la conversión "WhatsApp domicilio" en Ads y poner su label.
+                                          // Mientras esté vacío, la página de domicilio cuenta como "clientes".
+                                          domicilio: "" } },
     ga4: "G-GWDD6KWV5D",
     // Meta: Pixel en el navegador + API de conversiones (servidor) con el mismo
     // event_id para que Meta no cuente doble. Pixel vacío = no se carga nada.
@@ -137,7 +140,7 @@
       window.gtag("event", GA_EVENT[kind], data);
       var label = null;
       if (kind === "directions") label = CONFIG.ads.labels.direcciones;
-      else if (kind === "whatsapp" || kind === "lead" || kind === "call") label = CONFIG.ads.labels[pageType];
+      else if (kind === "whatsapp" || kind === "lead" || kind === "call") label = CONFIG.ads.labels[pageType] || CONFIG.ads.labels.clientes;
       if (label && CONFIG.ads.id) window.gtag("event", "conversion", { send_to: CONFIG.ads.id + "/" + label });
     }
     if (ttReady) window.ttq.track(TT_EVENT[kind], { content_category: pageType, content_name: data.branch || pageType });
