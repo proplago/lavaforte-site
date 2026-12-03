@@ -32,7 +32,7 @@
     tiktok: "",
     // Google Maps Platform (Places API New): autocompletar direcciones en la
     // agenda de domicilio. Llave restringida a lavaforte.com.mx. Vacío = apagado.
-    mapsKey: "",
+    mapsKey: "AIzaSyDRJdjMvsQttzyfzhKAxFCXrhR_S3ErUDs",
     appName: "KioSoft Wash",
     appIos: "https://apps.apple.com/mx/app/kiosoft-wash/id6458121942",
     appAndroid: "https://play.google.com/store/apps/details?id=com.kiosoft.kiosoftwash",
