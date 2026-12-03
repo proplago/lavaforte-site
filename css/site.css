@@ -217,6 +217,7 @@ p{margin:0}
 .form .note{font-size:.82rem;color:var(--text-muted)}
 .form .btn{width:100%}
 .geo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:-4px}.form .geo .btn{width:auto;color:var(--lf-blue);border-color:var(--lf-gray-200)}.form-err{color:#b42318;font-weight:700}
+.form label{position:relative}.suggest{position:absolute;left:0;right:0;top:100%;z-index:20;list-style:none;margin:4px 0 0;padding:6px;background:#fff;border:1px solid var(--lf-gray-200);border-radius:12px;box-shadow:var(--shadow-lg);font-weight:400}.suggest li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:.95rem}.suggest li:hover{background:var(--lf-gray-50)}
 .form-ok{display:grid;gap:12px}.form-ok p{margin:0}
 
 /* Footer */

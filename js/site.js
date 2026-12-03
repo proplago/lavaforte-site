@@ -30,6 +30,9 @@
     meta: { pixel: "", capi: "https://bzyxiadoibukmzmgdnha.supabase.co/functions/v1/meta-capi" },
     // TikTok Pixel: vacío = apagado. Prenderlo solo si se pautan anuncios en TikTok.
     tiktok: "",
+    // Google Maps Platform (Places API New): autocompletar direcciones en la
+    // agenda de domicilio. Llave restringida a lavaforte.com.mx. Vacío = apagado.
+    mapsKey: "",
     appName: "KioSoft Wash",
     appIos: "https://apps.apple.com/mx/app/kiosoft-wash/id6458121942",
     appAndroid: "https://play.google.com/store/apps/details?id=com.kiosoft.kiosoftwash",
@@ -278,6 +281,53 @@
           geoMsg.textContent = "No pudimos leer tu ubicación. Con la dirección es suficiente.";
         }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
       });
+    }
+    // Direcciones de Google mientras escriben (solo si hay llave de Maps).
+    var dir = form.elements.direccion;
+    if (CONFIG.mapsKey && dir && geoIn) {
+      var box = document.createElement("ul"); box.className = "suggest"; box.hidden = true;
+      box.setAttribute("role", "listbox");
+      dir.parentNode.appendChild(box); dir.setAttribute("autocomplete", "off");
+      var tok = String(Date.now()) + Math.random().toString(36).slice(2), timer = null, last = "";
+      var H = { "Content-Type": "application/json", "X-Goog-Api-Key": CONFIG.mapsKey };
+      dir.addEventListener("input", function () {
+        clearTimeout(timer);
+        var q = dir.value.trim();
+        if (q.length < 4) { box.hidden = true; return; }
+        timer = setTimeout(function () {
+          last = q;
+          fetch("https://places.googleapis.com/v1/places:autocomplete", { method: "POST", headers: H, body: JSON.stringify({
+            input: q, sessionToken: tok, languageCode: "es", includedRegionCodes: ["mx"],
+            locationBias: { circle: { center: { latitude: 21.1236, longitude: -101.6823 }, radius: 15000 } } }) })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (q !== last) return;
+              var items = (res.suggestions || []).filter(function (x) { return x.placePrediction; }).slice(0, 5);
+              box.innerHTML = "";
+              items.forEach(function (x) {
+                var li = document.createElement("li"); li.setAttribute("role", "option");
+                li.textContent = x.placePrediction.text.text;
+                li.addEventListener("mousedown", function (e) {
+                  e.preventDefault();
+                  dir.value = li.textContent; box.hidden = true;
+                  fetch("https://places.googleapis.com/v1/places/" + x.placePrediction.placeId + "?sessionToken=" + tok,
+                        { headers: { "X-Goog-Api-Key": CONFIG.mapsKey, "X-Goog-FieldMask": "location" } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (pl) {
+                      if (!pl.location) return;
+                      geoIn.value = "https://maps.google.com/?q=" + pl.location.latitude.toFixed(6) + "," + pl.location.longitude.toFixed(6);
+                      geoBtn.textContent = "📍 Ubicación guardada";
+                      geoMsg.innerHTML = '<a href="' + geoIn.value + '" target="_blank" rel="noopener">Ver en Google Maps</a> · agrega número interior o referencias si hace falta';
+                    }).catch(function () {});
+                  tok = String(Date.now()) + Math.random().toString(36).slice(2);
+                });
+                box.appendChild(li);
+              });
+              box.hidden = !items.length;
+            }).catch(function () { box.hidden = true; });
+        }, 250);
+      });
+      dir.addEventListener("blur", function () { setTimeout(function () { box.hidden = true; }, 150); });
     }
     if (/[?&]agendado=1/.test(location.search) && msg) msg.textContent = "¡Listo! Recibimos tu solicitud. Te confirmamos por WhatsApp.";
     form.addEventListener("submit", function (ev) {
