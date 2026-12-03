@@ -13,7 +13,9 @@ Uso:
   python3 build.py --remote-images # usa las URLs de Higgsfield (vista previa)
 El resultado son .html estáticos en la raíz: se pueden subir tal cual.
 """
-import json, os, re, sys, html
+import json, os, re, sys, html, hashlib
+_ROOT = os.path.dirname(os.path.abspath(__file__))
+ASSET_V = {k: hashlib.sha1(open(os.path.join(_ROOT, f), "rb").read()).hexdigest()[:8] for k, f in (("css", "css/site.css"), ("js", "js/site.js"))}
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://www.lavaforte.com.mx/"
@@ -584,6 +586,8 @@ def build():
         direct = p.get("conv") in DIRECT_LINES
         page = json.dumps({"line": "directo" if direct else "general", "conv": p.get("conv", ""), "branch": p.get("branch", "")})
         out = HEAD % dict(page=page, robots="noindex, follow" if p.get("noindex") else "index, follow, max-image-preview:large", title=html.escape(p["title"]), desc=html.escape(p["desc"]), url=url, og=og_url, ld=ld) + h + p["body"]() + footer.replace("{{WA}}", html.escape(p["wa"])).replace("{{WA_DISPLAY}}", WA_DIRECT_DISPLAY if direct else WA_DISPLAY).replace("{{DOCK_LABEL}}", p.get("dock", ("Sucursales", "index.html#sucursales"))[0]).replace("{{DOCK_HREF}}", p.get("dock", ("Sucursales", "index.html#sucursales"))[1])
+        # Versión por contenido: el navegador no se queda con CSS/JS viejos tras publicar.
+        out = out.replace('href="css/site.css"', 'href="css/site.css?v=%s"' % ASSET_V["css"]).replace('src="js/site.js"', 'src="js/site.js?v=%s"' % ASSET_V["js"])
         open(os.path.join(ROOT, p["file"]), "w").write(out)
         if not p.get("noindex"):
             urls.append((url, p["priority"]))

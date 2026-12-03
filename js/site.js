@@ -265,6 +265,32 @@
         fecha.appendChild(o); n++;
       }
     }
+    // Colonia que trae Google → la elige en la lista (o la agrega si no está en la ruta).
+    var norm = function (t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^(col\.?|colonia|fracc\.?|fraccionamiento)\s+/, "").trim(); };
+    var comp = function (comps, types) {
+      var c = null;
+      types.some(function (t) { c = comps.filter(function (x) { return (x.types || []).indexOf(t) >= 0; })[0]; return !!c; });
+      return c ? (c.longText || c.long_name || c.shortText || c.short_name) : "";
+    };
+    var setColonia = function (comps) {
+      var sel = form.elements.colonia, name = comp(comps, ["sublocality_level_1", "sublocality", "neighborhood"]), hit = null;
+      if (!sel || !name) return;
+      for (var i = 1; i < sel.options.length; i++) if (norm(sel.options[i].text) === norm(name)) hit = sel.options[i];
+      if (!hit) { hit = document.createElement("option"); hit.textContent = name; sel.insertBefore(hit, sel.options[sel.options.length - 1]); }
+      sel.value = hit.value || hit.textContent;
+    };
+    // Maps JS solo se carga cuando tocan "Usar mi ubicación".
+    var mapsCbs = null;
+    var loadMaps = function (cb) {
+      if (window.google && google.maps && google.maps.Geocoder) return cb(true);
+      if (mapsCbs) return mapsCbs.push(cb);
+      mapsCbs = [cb];
+      window.__lfMaps = function () { mapsCbs.forEach(function (f) { f(true); }); };
+      var sc = document.createElement("script");
+      sc.src = "https://maps.googleapis.com/maps/api/js?key=" + CONFIG.mapsKey + "&language=es&region=MX&loading=async&callback=__lfMaps";
+      sc.async = true; sc.onerror = function () { mapsCbs.forEach(function (f) { f(false); }); };
+      document.head.appendChild(sc);
+    };
     // Ubicación de Google Maps con el GPS del celular (opcional).
     var geoBtn = form.querySelector("[data-geo]"), geoMsg = form.querySelector("[data-geo-msg]"), geoIn = form.elements.ubicacion;
     if (geoBtn && geoIn) {
@@ -276,6 +302,21 @@
           geoIn.value = "https://maps.google.com/?q=" + q;
           geoBtn.disabled = false; geoBtn.textContent = "📍 Ubicación guardada";
           geoMsg.innerHTML = '<a href="' + geoIn.value + '" target="_blank" rel="noopener">Ver en Google Maps</a>';
+          // Con la llave de Maps, convertimos el punto en calle, número y colonia
+          // (Geocoder de Maps JS: el servicio web no acepta llaves restringidas por sitio).
+          if (!CONFIG.mapsKey) return;
+          loadMaps(function (ok) {
+            if (!ok) return;
+            new google.maps.Geocoder().geocode({ location: { lat: pos.coords.latitude, lng: pos.coords.longitude } }, function (rs, st) {
+              if (st !== "OK" || !rs || !rs.length) return;
+              var g = rs.filter(function (x) { return (x.types || []).indexOf("street_address") >= 0 || (x.types || []).indexOf("premise") >= 0; })[0] || rs[0];
+              var cs = g.address_components || [], calle = comp(cs, ["route"]), num = comp(cs, ["street_number"]);
+              var d = form.elements.direccion;
+              if (d && calle) d.value = calle + (num ? " " + num : "");
+              setColonia(g.address_components.concat(rs[0].address_components || []));
+              geoMsg.innerHTML = 'Revisa que la calle y el número estén bien · <a href="' + geoIn.value + '" target="_blank" rel="noopener">Ver en Google Maps</a>';
+            });
+          });
         }, function () {
           geoBtn.disabled = false;
           geoMsg.textContent = "No pudimos leer tu ubicación. Con la dirección es suficiente.";
@@ -290,19 +331,6 @@
       dir.parentNode.appendChild(box); dir.setAttribute("autocomplete", "off");
       var tok = String(Date.now()) + Math.random().toString(36).slice(2), timer = null, last = "";
       var H = { "Content-Type": "application/json", "X-Goog-Api-Key": CONFIG.mapsKey };
-      // Colonia que trae Google → la elige en la lista (o la agrega si no está en la ruta).
-      var norm = function (t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^(col\.?|colonia|fracc\.?|fraccionamiento)\s+/, "").trim(); };
-      var setColonia = function (comps) {
-        var sel = form.elements.colonia, c = null;
-        ["sublocality_level_1", "sublocality", "neighborhood"].some(function (t) {
-          c = comps.filter(function (x) { return (x.types || []).indexOf(t) >= 0; })[0]; return !!c;
-        });
-        if (!sel || !c) return;
-        var name = c.longText || c.shortText, hit = null;
-        for (var i = 1; i < sel.options.length; i++) if (norm(sel.options[i].text) === norm(name)) hit = sel.options[i];
-        if (!hit) { hit = document.createElement("option"); hit.textContent = name; sel.insertBefore(hit, sel.options[sel.options.length - 1]); }
-        sel.value = hit.value || hit.textContent;
-      };
       dir.addEventListener("input", function () {
         clearTimeout(timer);
         var q = dir.value.trim();
@@ -386,7 +414,7 @@
       function ok() {
         track("lead");
         form.innerHTML = '<div class="form-ok"><p class="eyebrow">Solicitud recibida</p><h3 class="h-3">¡Listo, ' + first.replace(/[<>&"]/g, "") + '!</h3>' +
-          '<p>Quedó en nuestra agenda para el <b>' + dia + '</b>, de <b>' + hora + '</b>. Te confirmamos por WhatsApp en horario de oficina.</p>' +
+          '<p>Recibimos tu solicitud para el <b>' + dia + '</b>, de <b>' + hora + '</b>. Espera nuestra confirmación por WhatsApp: te escribimos en horario de oficina.</p>' +
           '<a class="btn btn--ghost" href="' + wa + '" target="_blank" rel="noopener">Avisar también por WhatsApp</a></div>';
       }
       function fail(reason) {
