@@ -312,7 +312,8 @@
       fd.set("Territory", "40916000000351182");
       fd.set("fsmUniqueKey", "");
       fd.set("timeZoneOffset", new Date().getTimezoneOffset());
-      fd.set("locationUrl", location.href);
+      // Sin parámetros (utm, gclid): Zoho compara contra la lista exacta de páginas permitidas.
+      fd.set("locationUrl", location.origin + location.pathname);
       var wa = waLink(waSummary(form));
       function ok() {
         track("lead");
