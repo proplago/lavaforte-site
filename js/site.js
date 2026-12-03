@@ -309,7 +309,7 @@
         if (q.length < 4) { box.hidden = true; return; }
         timer = setTimeout(function () {
           last = q;
-          fetch("https://places.googleapis.com/v1/places:autocomplete", { method: "POST", headers: H, body: JSON.stringify({
+          fetch("https://places.googleapis.com/v1/places:autocomplete", { method: "POST", headers: H, referrerPolicy: "no-referrer-when-downgrade", body: JSON.stringify({
             input: q, sessionToken: tok, languageCode: "es", includedRegionCodes: ["mx"],
             locationBias: { circle: { center: { latitude: 21.1236, longitude: -101.6823 }, radius: 15000 } } }) })
             .then(function (r) { return r.json(); })
@@ -323,9 +323,11 @@
                 var main = x.placePrediction.structuredFormat && x.placePrediction.structuredFormat.mainText ? x.placePrediction.structuredFormat.mainText.text : li.textContent;
                 li.addEventListener("mousedown", function (e) {
                   e.preventDefault();
-                  dir.value = main; box.hidden = true;
+                  // Si Google sugiere solo la calle, conservamos el número que ya escribieron.
+                  var num = (q.match(/\b\d+[A-Za-z]?\b/) || [])[0];
+                  dir.value = num && !/\d/.test(main) ? main + " " + num : main; box.hidden = true;
                   fetch("https://places.googleapis.com/v1/places/" + x.placePrediction.placeId + "?sessionToken=" + tok,
-                        { headers: { "X-Goog-Api-Key": CONFIG.mapsKey, "X-Goog-FieldMask": "location,addressComponents" } })
+                        { referrerPolicy: "no-referrer-when-downgrade", headers: { "X-Goog-Api-Key": CONFIG.mapsKey, "X-Goog-FieldMask": "location,addressComponents" } })
                     .then(function (r) { return r.json(); })
                     .then(function (pl) {
                       setColonia(pl.addressComponents || []);
