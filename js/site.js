@@ -20,13 +20,19 @@
     // labels: conversión de Ads por tipo de contacto. "clientes" = WhatsApp desde
     // páginas de lavandería; "direcciones" = clic en "Cómo llegar".
     ads: { id: "AW-11035918867", labels: { kiosoft: "CGm_CIPp2LYdEJOEq44p", tecnico: "SGtNCIbp2LYdEJOEq44p",
-                                          clientes: "_oCMCPenm8AdEJOEq44p", direcciones: "LnBkCPqnm8AdEJOEq44p" } },
+                                          clientes: "_oCMCPenm8AdEJOEq44p", direcciones: "LnBkCPqnm8AdEJOEq44p",
+                                          // Pendiente: crear la conversión "WhatsApp domicilio" en Ads y poner su label.
+                                          // Mientras esté vacío, la página de domicilio cuenta como "clientes".
+                                          domicilio: "" } },
     ga4: "G-GWDD6KWV5D",
     // Meta: Pixel en el navegador + API de conversiones (servidor) con el mismo
     // event_id para que Meta no cuente doble. Pixel vacío = no se carga nada.
     meta: { pixel: "", capi: "https://bzyxiadoibukmzmgdnha.supabase.co/functions/v1/meta-capi" },
     // TikTok Pixel: vacío = apagado. Prenderlo solo si se pautan anuncios en TikTok.
     tiktok: "",
+    // Google Maps Platform (Places API New): autocompletar direcciones en la
+    // agenda de domicilio. Llave restringida a lavaforte.com.mx. Vacío = apagado.
+    mapsKey: "AIzaSyDRJdjMvsQttzyfzhKAxFCXrhR_S3ErUDs",
     appName: "KioSoft Wash",
     appIos: "https://apps.apple.com/mx/app/kiosoft-wash/id6458121942",
     appAndroid: "https://play.google.com/store/apps/details?id=com.kiosoft.kiosoftwash",
@@ -137,7 +143,7 @@
       window.gtag("event", GA_EVENT[kind], data);
       var label = null;
       if (kind === "directions") label = CONFIG.ads.labels.direcciones;
-      else if (kind === "whatsapp" || kind === "lead" || kind === "call") label = CONFIG.ads.labels[pageType];
+      else if (kind === "whatsapp" || kind === "lead" || kind === "call") label = CONFIG.ads.labels[pageType] || CONFIG.ads.labels.clientes;
       if (label && CONFIG.ads.id) window.gtag("event", "conversion", { send_to: CONFIG.ads.id + "/" + label });
     }
     if (ttReady) window.ttq.track(TT_EVENT[kind], { content_category: pageType, content_name: data.branch || pageType });
@@ -227,20 +233,192 @@
     els.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  // Formularios → WhatsApp con el resumen (sin backend todavía)
-  document.querySelectorAll("form[data-wa-form]").forEach(function (form) {
+  // Formularios → WhatsApp con el resumen
+  function waSummary(form) {
+    var lines = [form.getAttribute("data-wa-form")];
+    form.querySelectorAll("input,select,textarea").forEach(function (f) {
+      if (!f.name || !f.value || f.name === "empresa") return;
+      var label = f.closest("label");
+      var name = f.getAttribute("data-label") || (label ? label.firstChild.textContent.trim() : f.name);
+      var val = f.tagName === "SELECT" && f.selectedIndex > 0 ? f.options[f.selectedIndex].text : f.value;
+      lines.push("• " + name + ": " + val.trim());
+    });
+    return lines.join("\n");
+  }
+
+  // Recolección a domicilio → webform de Zoho FSM (crea la Solicitud en la
+  // agenda). Si Zoho no responde, el mismo resumen se abre en WhatsApp.
+  var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  document.querySelectorAll("form[data-fsm-form]").forEach(function (form) {
+    var fecha = form.elements.fecha, msg = form.querySelector("[data-form-msg]"), btn = form.querySelector("button[type=submit]");
+    // Días: de mañana a 14 días, sin domingos, escritos en español (no depende del idioma del navegador).
+    if (fecha && fecha.hasAttribute("data-dias")) {
+      var t = new Date();
+      for (var i = 1, n = 0; n < 12 && i < 20; i++) {
+        var d0 = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
+        if (d0.getDay() === 0) continue;
+        var o = document.createElement("option");
+        o.value = ymd(d0);
+        o.textContent = (i === 1 ? "Mañana, " : "") + DIAS[d0.getDay()] + " " + d0.getDate() + " de " + MESES[d0.getMonth()];
+        fecha.appendChild(o); n++;
+      }
+    }
+    // Ubicación de Google Maps con el GPS del celular (opcional).
+    var geoBtn = form.querySelector("[data-geo]"), geoMsg = form.querySelector("[data-geo-msg]"), geoIn = form.elements.ubicacion;
+    if (geoBtn && geoIn) {
+      if (!navigator.geolocation) geoBtn.parentNode.hidden = true;
+      geoBtn.addEventListener("click", function () {
+        geoBtn.disabled = true; geoMsg.textContent = "Buscando tu ubicación…";
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          var q = pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+          geoIn.value = "https://maps.google.com/?q=" + q;
+          geoBtn.disabled = false; geoBtn.textContent = "📍 Ubicación guardada";
+          geoMsg.innerHTML = '<a href="' + geoIn.value + '" target="_blank" rel="noopener">Ver en Google Maps</a>';
+        }, function () {
+          geoBtn.disabled = false;
+          geoMsg.textContent = "No pudimos leer tu ubicación. Con la dirección es suficiente.";
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      });
+    }
+    // Direcciones de Google mientras escriben (solo si hay llave de Maps).
+    var dir = form.elements.direccion;
+    if (CONFIG.mapsKey && dir && geoIn) {
+      var box = document.createElement("ul"); box.className = "suggest"; box.hidden = true;
+      box.setAttribute("role", "listbox");
+      dir.parentNode.appendChild(box); dir.setAttribute("autocomplete", "off");
+      var tok = String(Date.now()) + Math.random().toString(36).slice(2), timer = null, last = "";
+      var H = { "Content-Type": "application/json", "X-Goog-Api-Key": CONFIG.mapsKey };
+      // Colonia que trae Google → la elige en la lista (o la agrega si no está en la ruta).
+      var norm = function (t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^(col\.?|colonia|fracc\.?|fraccionamiento)\s+/, "").trim(); };
+      var setColonia = function (comps) {
+        var sel = form.elements.colonia, c = null;
+        ["sublocality_level_1", "sublocality", "neighborhood"].some(function (t) {
+          c = comps.filter(function (x) { return (x.types || []).indexOf(t) >= 0; })[0]; return !!c;
+        });
+        if (!sel || !c) return;
+        var name = c.longText || c.shortText, hit = null;
+        for (var i = 1; i < sel.options.length; i++) if (norm(sel.options[i].text) === norm(name)) hit = sel.options[i];
+        if (!hit) { hit = document.createElement("option"); hit.textContent = name; sel.insertBefore(hit, sel.options[sel.options.length - 1]); }
+        sel.value = hit.value || hit.textContent;
+      };
+      dir.addEventListener("input", function () {
+        clearTimeout(timer);
+        var q = dir.value.trim();
+        if (q.length < 4) { box.hidden = true; return; }
+        timer = setTimeout(function () {
+          last = q;
+          fetch("https://places.googleapis.com/v1/places:autocomplete", { method: "POST", headers: H, referrerPolicy: "no-referrer-when-downgrade", body: JSON.stringify({
+            input: q, sessionToken: tok, languageCode: "es", includedRegionCodes: ["mx"],
+            locationRestriction: { rectangle: { low: { latitude: 20.98, longitude: -101.83 }, high: { latitude: 21.26, longitude: -101.52 } } } }) })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (q !== last) return;
+              var items = (res.suggestions || []).filter(function (x) { return x.placePrediction; }).slice(0, 5);
+              box.innerHTML = "";
+              items.forEach(function (x) {
+                var li = document.createElement("li"); li.setAttribute("role", "option");
+                li.textContent = x.placePrediction.text.text;
+                var main = x.placePrediction.structuredFormat && x.placePrediction.structuredFormat.mainText ? x.placePrediction.structuredFormat.mainText.text : li.textContent;
+                li.addEventListener("mousedown", function (e) {
+                  e.preventDefault();
+                  // Si Google sugiere solo la calle, conservamos el número que ya escribieron.
+                  var num = (q.match(/\b\d+[A-Za-z]?\b/) || [])[0];
+                  dir.value = num && !/\d/.test(main) ? main + " " + num : main; box.hidden = true;
+                  fetch("https://places.googleapis.com/v1/places/" + x.placePrediction.placeId + "?sessionToken=" + tok,
+                        { referrerPolicy: "no-referrer-when-downgrade", headers: { "X-Goog-Api-Key": CONFIG.mapsKey, "X-Goog-FieldMask": "location,addressComponents" } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (pl) {
+                      setColonia(pl.addressComponents || []);
+                      if (!pl.location) return;
+                      geoIn.value = "https://maps.google.com/?q=" + pl.location.latitude.toFixed(6) + "," + pl.location.longitude.toFixed(6);
+                      geoBtn.textContent = "📍 Ubicación guardada";
+                      geoMsg.innerHTML = '<a href="' + geoIn.value + '" target="_blank" rel="noopener">Ver en Google Maps</a> · agrega número interior o referencias si hace falta';
+                    }).catch(function () {});
+                  tok = String(Date.now()) + Math.random().toString(36).slice(2);
+                });
+                box.appendChild(li);
+              });
+              box.hidden = !items.length;
+            }).catch(function () { box.hidden = true; });
+        }, 250);
+      });
+      dir.addEventListener("blur", function () { setTimeout(function () { box.hidden = true; }, 150); });
+    }
+    if (/[?&]agendado=1/.test(location.search) && msg) msg.textContent = "¡Listo! Recibimos tu solicitud. Te confirmamos por WhatsApp.";
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (!form.reportValidity()) return;
-      var lines = [form.getAttribute("data-wa-form")];
-      form.querySelectorAll("input,select,textarea").forEach(function (f) {
-        if (!f.name || !f.value) return;
-        var label = f.closest("label");
-        var name = label ? label.firstChild.textContent.trim() : f.name;
-        lines.push("• " + name + ": " + f.value.trim());
-      });
+      var f = form.elements, v = function (n) { return f[n] ? String(f[n].value || "").trim() : ""; };
+      if (v("empresa")) return;
+      var tel = v("telefono").replace(/\D/g, "").slice(-10);
+      var d = new Date(v("fecha") + "T12:00:00");
+      var dia = DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()];
+      var hora = v("horario"), h = parseInt(hora, 10);
+      var parts = v("nombre").split(/\s+/), first = parts[0], last = parts.length > 1 ? parts.pop() : parts[0];
+      var fd = new FormData();
+      fd.set("Summary", "Recolección a domicilio · " + v("colonia") + " · " + dia + " " + hora);
+      fd.set("Contact_Firstname", parts.length && last !== parts[0] ? parts.join(" ") : "");
+      fd.set("Contact_Lastname", last);
+      // FSM pide correo; si no lo dan, uno interno ligado al teléfono.
+      fd.set("Email", v("correo") || ("wa" + tel + "@sin-correo.lavaforte.com.mx"));
+      fd.set("Phone", tel);
+      var calle = v("direccion") + (v("referencias") ? " · " + v("referencias") : "");
+      fd.set("Service_Street_1", calle);
+      fd.set("Service_Street_2", v("colonia"));
+      fd.set("Service_City", "León");
+      fd.set("Service_State", "Guanajuato");
+      fd.set("Service_Country", "México");
+      fd.set("Billing_Street_1", calle);
+      fd.set("Billing_City", "León");
+      fd.set("Billing_State", "Guanajuato");
+      fd.set("Billing_Country", "México");
+      fd.set("Preferred_Date_1", v("fecha"));
+      fd.set("Preferred_Time", h < 12 ? "Morning" : h < 16 ? "Afternoon" : "Evening");
+      fd.set("Preference_Note", ((v("ubicacion") ? "Mapa: " + v("ubicacion") + " · " : "") + "Horario: " + hora + ". Servicio: " + v("servicio") + "." + (v("notas") ? " Notas: " + v("notas") : "")).slice(0, 250));
+      fd.set("Territory", "40916000000351182");
+      fd.set("fsmUniqueKey", "");
+      fd.set("timeZoneOffset", new Date().getTimezoneOffset());
+      // Sin parámetros (utm, gclid): Zoho compara contra la lista exacta de páginas permitidas.
+      fd.set("locationUrl", location.origin + location.pathname);
+      var wa = waLink(waSummary(form));
+      function ok() {
+        track("lead");
+        form.innerHTML = '<div class="form-ok"><p class="eyebrow">Solicitud recibida</p><h3 class="h-3">¡Listo, ' + first.replace(/[<>&"]/g, "") + '!</h3>' +
+          '<p>Quedó en nuestra agenda para el <b>' + dia + '</b>, de <b>' + hora + '</b>. Te confirmamos por WhatsApp en horario de oficina.</p>' +
+          '<a class="btn btn--ghost" href="' + wa + '" target="_blank" rel="noopener">Avisar también por WhatsApp</a></div>';
+      }
+      function fail(reason) {
+        btn.disabled = false; btn.textContent = "Agendar recolección";
+        if (window.console) console.warn("Zoho FSM:", reason);
+        if (msg) msg.innerHTML = '<span class="form-err">No se pudo guardar tu solicitud' + (reason ? " (" + String(reason).replace(/[<>&"]/g, "").slice(0, 120) + ")" : "") + '.</span> ' +
+          '<a href="' + wa + '" target="_blank" rel="noopener">Mándanosla por WhatsApp</a> y la agendamos.';
+      }
+      btn.disabled = true; btn.textContent = "Enviando…";
+      fetch(form.getAttribute("data-fsm-form"), { method: "POST", body: fd })
+        .then(function (r) { return r.text().then(function (txt) { return { http: r.status, txt: txt }; }); })
+        .then(function (r) {
+          var res = null; try { res = JSON.parse(r.txt); } catch (e) {}
+          if (res && res.status === "success") return ok();
+          fail((res && (res.message || res.code || res.status)) || ("HTTP " + r.http));
+        })
+        .catch(function (e) {
+          // El envío es un POST simple: si solo falló la lectura de la respuesta (CORS),
+          // Zoho ya lo recibió. Sin conexión sí es un error real.
+          if (navigator.onLine === false) return fail("sin conexión");
+          if (window.console) console.warn("Zoho FSM sin respuesta legible:", e);
+          ok();
+        });
+    });
+  });
+
+  document.querySelectorAll("form[data-wa-form]:not([data-fsm-form])").forEach(function (form) {
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!form.reportValidity()) return;
       track("lead");
-      window.open(waLink(lines.join("\n")), "_blank", "noopener");
+      window.open(waLink(waSummary(form)), "_blank", "noopener");
     });
   });
 

@@ -412,6 +412,12 @@ FAQ_INDEX = [
     ("¿Mi saldo sirve en cualquier sucursal?", "Sí. El saldo y el bono de recarga funcionan en todas las sucursales Lavaforte y no vencen."),
     ("¿Hay lavandería 24 horas en León?", "Sí. En Lavaforte San Juan Bosco el autoservicio funciona las 24 horas con la app. En Cañaveral el autoservicio abre todos los días de 7:00 a 22:00."),
 ]
+FAQ_DOMICILIO = [
+    ("¿Cuánto cuesta la lavandería a domicilio?", "$30 por kilo, lavada, seca y doblada, con pedido mínimo de $300 por recolección. Pesamos tu ropa en sucursal y te confirmamos el total por WhatsApp antes de entregarla."),
+    ("¿Qué días y a qué hora pasan?", "De lunes a sábado, de 10:00 a 18:00. Al agendar eliges el día y un rango de dos horas; te avisamos por WhatsApp antes de llegar."),
+    ("¿A qué colonias llegan?", "Recorremos el centro y el poniente de León: Arbide, Obrera, Hidalgo, Michoacán, Futurama Monterrey, Los Paraísos, Panorama, Del Moral, Valle de León, Buenaventura, Lagunillas, Valle del Campestre y colonias cercanas. Si la tuya no aparece, pregúntanos por WhatsApp."),
+    ("¿También recogen edredones, planchado o tintorería?", "Sí. Edredones de individual a king desde $85, tintorería desde $60 por prenda y planchado por docena o por pieza."),
+]
 FAQ_TECNICO = [
     ("¿Qué equipos reparan?", "Lavadoras extractoras, lavadoras y secadoras de autoservicio, secadoras industriales de gas y eléctricas, planchadoras de rodillo y lectores de pago."),
     ("¿Qué marcas atienden?", "Trabajamos con las principales marcas de equipo comercial e industrial. Mándanos marca y modelo y te confirmamos antes de la visita."),
@@ -453,6 +459,13 @@ def page_tecnico():
     b = b.replace("{{SERVICIOS}}", services_block()).replace("{{PROCESO}}", PROCESS)
     return imgs(b.replace("{{CONTACTO}}", contact_form("", "Hola Lavaforte, necesito servicio técnico para equipo de lavandería.")))
 
+def page_domicilio():
+    b = read("servicio-a-domicilio.main.html")
+    return imgs(replace_faq(b, FAQ_DOMICILIO))
+
+def page_agendar():
+    return imgs(read("agendar-recoleccion.main.html"))
+
 def page_kiosoft():
     b = read("kiosoft.main.html")
     return imgs(replace_faq(b, FAQ_KIOSOFT))
@@ -477,6 +490,23 @@ PAGES = [
                                 "areaServed": {"@type": "City", "name": "León, Guanajuato"},
                                 "audience": [{"@type": "BusinessAudience", "name": n} for n in ["Hoteles", "Hospitales", "Lavanderías de autoservicio"]]},
                           faq_schema(FAQ_TECNICO), crumbs(("Inicio", ""), ("Servicio técnico", "servicio-tecnico.html"))], priority="0.9"),
+    dict(file="servicio-a-domicilio.html", nav="clientes", strip=None, dock=("Agendar", "agendar-recoleccion.html"), og_image="encargo-doblado", body=page_domicilio, conv="domicilio",
+         wa="Hola Lavaforte, quiero agendar una recolección a domicilio. Mi colonia es: ",
+         title="Lavandería a domicilio en León | Recolección y entrega | Lavaforte",
+         desc="Lavandería a domicilio en León: pasamos por tu ropa y te la regresamos lavada, seca y doblada. $30/kg, de lunes a sábado. Agenda en línea.",
+         schema=lambda: [ORG, {"@type": "Service", "name": "Lavandería a domicilio: recolección y entrega", "serviceType": "Lavado de ropa por kilo con recolección y entrega a domicilio",
+                                "description": "Recogemos tu ropa en casa, la lavamos, secamos y doblamos, y te la entregamos. Lunes a sábado en León. Edredones, planchado y tintorería.",
+                                "provider": {"@id": SITE + "#org"}, "areaServed": {"@type": "City", "name": "León, Guanajuato"},
+                                "hoursAvailable": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "18:00"}],
+                                "offers": {"@type": "Offer", "price": "30", "priceCurrency": "MXN", "description": "Por kilo, pedido mínimo $300"},
+                                "potentialAction": {"@type": "ReserveAction", "name": "Agendar recolección", "target": SITE + "agendar-recoleccion.html"},
+                                "availableChannel": {"@type": "ServiceChannel", "name": "WhatsApp", "servicePhone": {"@type": "ContactPoint", "telephone": "+52 477 907 5087", "contactType": "customer service", "contactOption": "WhatsApp", "availableLanguage": "es", "areaServed": "León, Guanajuato"}}},
+                          faq_schema(FAQ_DOMICILIO), crumbs(("Inicio", ""), ("Servicio a domicilio", "servicio-a-domicilio.html"))], priority="0.9"),
+    dict(file="agendar-recoleccion.html", nav="clientes", strip=None, dock=("Agendar", "#agendar"), og_image="encargo-doblado", body=page_agendar, conv="domicilio", noindex=True,
+         wa="Hola Lavaforte, quiero agendar una recolección a domicilio. Mi colonia es: ",
+         title="Agenda tu recolección a domicilio | Lavaforte",
+         desc="Elige día y horario y pasamos por tu ropa. Lavandería a domicilio en León, de lunes a sábado, $30/kg.",
+         schema=lambda: [ORG, crumbs(("Inicio", ""), ("Servicio a domicilio", "servicio-a-domicilio.html"), ("Agendar recolección", "agendar-recoleccion.html"))], priority="0.5"),
     dict(file="kiosoft.html", nav="kiosoft", strip=None, dock=("Cotizar", "#cotiza"), og_image="hero-kiosoft", body=page_kiosoft, conv="kiosoft", wa="Hola Lavaforte, quiero cotizar la instalación de KioSoft.",
          title="Instalación de KioSoft by PayRange en lavanderías | Lavaforte",
          desc="Instalamos KioSoft by PayRange en lavanderías de autoservicio de todo México: tus clientes pagan desde la app, recargan con bono y tu lavandería vende las 24 h.",
@@ -519,7 +549,7 @@ HEAD = '''<!DOCTYPE html>
   <meta name="description" content="%(desc)s" />
   <link rel="canonical" href="%(url)s" />
   <meta name="theme-color" content="#001040" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="robots" content="%(robots)s" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_MX" />
   <meta property="og:site_name" content="Lavaforte Lavanderías" />
@@ -553,9 +583,10 @@ def build():
         h = h.replace('data-nav="%s"' % p["nav"], 'data-nav="%s" aria-current="page"' % p["nav"])
         direct = p.get("conv") in DIRECT_LINES
         page = json.dumps({"line": "directo" if direct else "general", "conv": p.get("conv", ""), "branch": p.get("branch", "")})
-        out = HEAD % dict(page=page, title=html.escape(p["title"]), desc=html.escape(p["desc"]), url=url, og=og_url, ld=ld) + h + p["body"]() + footer.replace("{{WA}}", html.escape(p["wa"])).replace("{{WA_DISPLAY}}", WA_DIRECT_DISPLAY if direct else WA_DISPLAY).replace("{{DOCK_LABEL}}", p.get("dock", ("Sucursales", "index.html#sucursales"))[0]).replace("{{DOCK_HREF}}", p.get("dock", ("Sucursales", "index.html#sucursales"))[1])
+        out = HEAD % dict(page=page, robots="noindex, follow" if p.get("noindex") else "index, follow, max-image-preview:large", title=html.escape(p["title"]), desc=html.escape(p["desc"]), url=url, og=og_url, ld=ld) + h + p["body"]() + footer.replace("{{WA}}", html.escape(p["wa"])).replace("{{WA_DISPLAY}}", WA_DIRECT_DISPLAY if direct else WA_DISPLAY).replace("{{DOCK_LABEL}}", p.get("dock", ("Sucursales", "index.html#sucursales"))[0]).replace("{{DOCK_HREF}}", p.get("dock", ("Sucursales", "index.html#sucursales"))[1])
         open(os.path.join(ROOT, p["file"]), "w").write(out)
-        urls.append((url, p["priority"]))
+        if not p.get("noindex"):
+            urls.append((url, p["priority"]))
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:
         sm.append("  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>%s</priority></url>" % (u, TODAY, pr))
