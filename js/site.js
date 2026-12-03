@@ -311,7 +311,7 @@
           last = q;
           fetch("https://places.googleapis.com/v1/places:autocomplete", { method: "POST", headers: H, referrerPolicy: "no-referrer-when-downgrade", body: JSON.stringify({
             input: q, sessionToken: tok, languageCode: "es", includedRegionCodes: ["mx"],
-            locationBias: { circle: { center: { latitude: 21.1236, longitude: -101.6823 }, radius: 15000 } } }) })
+            locationRestriction: { rectangle: { low: { latitude: 20.98, longitude: -101.83 }, high: { latitude: 21.26, longitude: -101.52 } } } }) })
             .then(function (r) { return r.json(); })
             .then(function (res) {
               if (q !== last) return;
