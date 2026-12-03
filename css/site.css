@@ -216,6 +216,7 @@ p{margin:0}
 .form textarea{min-height:96px;resize:vertical}
 .form .note{font-size:.82rem;color:var(--text-muted)}
 .form .btn{width:100%}
+.geo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:-4px}.form .geo .btn{width:auto;color:var(--lf-blue);border-color:var(--lf-gray-200)}.form-err{color:#b42318;font-weight:700}
 .form-ok{display:grid;gap:12px}.form-ok p{margin:0}
 
 /* Footer */

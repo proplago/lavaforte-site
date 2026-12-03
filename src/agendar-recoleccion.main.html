@@ -22,8 +22,13 @@
             <label>Correo (opcional)<input name="correo" type="email" autocomplete="email" placeholder="para mandarte tu nota" /></label>
           </div>
           <label>Calle, número y referencias<input name="direccion" required autocomplete="street-address" placeholder="Ej. Blvd. Hidalgo 123, portón negro" /></label>
+          <div class="geo">
+            <button class="btn btn--ghost btn--sm" type="button" data-geo>📍 Usar mi ubicación actual</button>
+            <span class="small muted" data-geo-msg>Opcional: así el repartidor llega directo con Google Maps.</span>
+            <input type="hidden" name="ubicacion" data-label="Ubicación" />
+          </div>
           <div class="row">
-            <label>Día<input name="fecha" type="date" required /></label>
+            <label>Día<select name="fecha" required data-dias><option value="">Elige el día</option></select></label>
             <label>Horario<select name="horario" required><option value="">Elige el horario</option><option>10:00 a 12:00</option><option>12:00 a 14:00</option><option>14:00 a 16:00</option><option>16:00 a 18:00</option></select></label>
           </div>
           <label>¿Qué vamos a lavar?<select name="servicio"><option>Ropa por kilo</option><option>Edredones o cobijas</option><option>Planchado</option><option>Tintorería</option><option>Varios</option></select></label>

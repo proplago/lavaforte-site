@@ -236,8 +236,9 @@
     form.querySelectorAll("input,select,textarea").forEach(function (f) {
       if (!f.name || !f.value || f.name === "empresa") return;
       var label = f.closest("label");
-      var name = label ? label.firstChild.textContent.trim() : f.name;
-      lines.push("• " + name + ": " + f.value.trim());
+      var name = f.getAttribute("data-label") || (label ? label.firstChild.textContent.trim() : f.name);
+      var val = f.tagName === "SELECT" && f.selectedIndex > 0 ? f.options[f.selectedIndex].text : f.value;
+      lines.push("• " + name + ": " + val.trim());
     });
     return lines.join("\n");
   }
@@ -246,16 +247,36 @@
   // agenda). Si Zoho no responde, el mismo resumen se abre en WhatsApp.
   var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   document.querySelectorAll("form[data-fsm-form]").forEach(function (form) {
     var fecha = form.elements.fecha, msg = form.querySelector("[data-form-msg]"), btn = form.querySelector("button[type=submit]");
-    if (fecha) {
-      var t = new Date(); t.setDate(t.getDate() + 1);
-      if (t.getDay() === 0) t.setDate(t.getDate() + 1);
-      fecha.min = ymd(t);
-      var mx = new Date(); mx.setDate(mx.getDate() + 30); fecha.max = ymd(mx);
-      fecha.addEventListener("input", function () {
-        var d = fecha.value ? new Date(fecha.value + "T12:00:00") : null;
-        fecha.setCustomValidity(d && d.getDay() === 0 ? "Los domingos no hay ruta. Elige de lunes a sábado." : "");
+    // Días: de mañana a 14 días, sin domingos, escritos en español (no depende del idioma del navegador).
+    if (fecha && fecha.hasAttribute("data-dias")) {
+      var t = new Date();
+      for (var i = 1, n = 0; n < 12 && i < 20; i++) {
+        var d0 = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
+        if (d0.getDay() === 0) continue;
+        var o = document.createElement("option");
+        o.value = ymd(d0);
+        o.textContent = (i === 1 ? "Mañana, " : "") + DIAS[d0.getDay()] + " " + d0.getDate() + " de " + MESES[d0.getMonth()];
+        fecha.appendChild(o); n++;
+      }
+    }
+    // Ubicación de Google Maps con el GPS del celular (opcional).
+    var geoBtn = form.querySelector("[data-geo]"), geoMsg = form.querySelector("[data-geo-msg]"), geoIn = form.elements.ubicacion;
+    if (geoBtn && geoIn) {
+      if (!navigator.geolocation) geoBtn.parentNode.hidden = true;
+      geoBtn.addEventListener("click", function () {
+        geoBtn.disabled = true; geoMsg.textContent = "Buscando tu ubicación…";
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          var q = pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+          geoIn.value = "https://maps.google.com/?q=" + q;
+          geoBtn.disabled = false; geoBtn.textContent = "📍 Ubicación guardada";
+          geoMsg.innerHTML = '<a href="' + geoIn.value + '" target="_blank" rel="noopener">Ver en Google Maps</a>';
+        }, function () {
+          geoBtn.disabled = false;
+          geoMsg.textContent = "No pudimos leer tu ubicación. Con la dirección es suficiente.";
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
       });
     }
     if (/[?&]agendado=1/.test(location.search) && msg) msg.textContent = "¡Listo! Recibimos tu solicitud. Te confirmamos por WhatsApp.";
@@ -266,9 +287,9 @@
       if (v("empresa")) return;
       var tel = v("telefono").replace(/\D/g, "").slice(-10);
       var d = new Date(v("fecha") + "T12:00:00");
-      var dia = DIAS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+      var dia = DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()];
       var hora = v("horario"), h = parseInt(hora, 10);
-      var parts = v("nombre").split(/\s+/), last = parts.length > 1 ? parts.pop() : parts[0];
+      var parts = v("nombre").split(/\s+/), first = parts[0], last = parts.length > 1 ? parts.pop() : parts[0];
       var fd = new FormData();
       fd.set("Summary", "Recolección a domicilio · " + v("colonia") + " · " + dia + " " + hora);
       fd.set("Contact_Firstname", parts.length && last !== parts[0] ? parts.join(" ") : "");
@@ -287,27 +308,38 @@
       fd.set("Billing_Country", "México");
       fd.set("Preferred_Date_1", v("fecha"));
       fd.set("Preferred_Time", h < 12 ? "Morning" : h < 16 ? "Afternoon" : "Evening");
-      fd.set("Preference_Note", ("Horario: " + hora + ". Servicio: " + v("servicio") + "." + (v("notas") ? " Notas: " + v("notas") : "")).slice(0, 250));
+      fd.set("Preference_Note", ((v("ubicacion") ? "Mapa: " + v("ubicacion") + " · " : "") + "Horario: " + hora + ". Servicio: " + v("servicio") + "." + (v("notas") ? " Notas: " + v("notas") : "")).slice(0, 250));
       fd.set("Territory", "40916000000351182");
       fd.set("fsmUniqueKey", "");
       fd.set("timeZoneOffset", new Date().getTimezoneOffset());
       fd.set("locationUrl", location.href);
       var wa = waLink(waSummary(form));
+      function ok() {
+        track("lead");
+        form.innerHTML = '<div class="form-ok"><p class="eyebrow">Solicitud recibida</p><h3 class="h-3">¡Listo, ' + first.replace(/[<>&"]/g, "") + '!</h3>' +
+          '<p>Quedó en nuestra agenda para el <b>' + dia + '</b>, de <b>' + hora + '</b>. Te confirmamos por WhatsApp en horario de oficina.</p>' +
+          '<a class="btn btn--ghost" href="' + wa + '" target="_blank" rel="noopener">Avisar también por WhatsApp</a></div>';
+      }
+      function fail(reason) {
+        btn.disabled = false; btn.textContent = "Agendar recolección";
+        if (window.console) console.warn("Zoho FSM:", reason);
+        if (msg) msg.innerHTML = '<span class="form-err">No se pudo guardar tu solicitud' + (reason ? " (" + String(reason).replace(/[<>&"]/g, "").slice(0, 120) + ")" : "") + '.</span> ' +
+          '<a href="' + wa + '" target="_blank" rel="noopener">Mándanosla por WhatsApp</a> y la agendamos.';
+      }
       btn.disabled = true; btn.textContent = "Enviando…";
       fetch(form.getAttribute("data-fsm-form"), { method: "POST", body: fd })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-          if (!res || res.status !== "success") throw new Error((res && res.message) || "fsm");
-          track("lead");
-          form.innerHTML = '<div class="form-ok"><p class="eyebrow">Solicitud recibida</p><h3 class="h-3">¡Listo, ' + parts.concat(last === parts[0] ? [] : [last])[0].replace(/[<>&"]/g, "") + '!</h3>' +
-            '<p>Quedó en nuestra agenda para el <b>' + dia + '</b>, de <b>' + hora + '</b>. Te confirmamos por WhatsApp en horario de oficina.</p>' +
-            '<a class="btn btn--ghost" href="' + wa + '" target="_blank" rel="noopener">Avisar también por WhatsApp</a></div>';
+        .then(function (r) { return r.text().then(function (txt) { return { http: r.status, txt: txt }; }); })
+        .then(function (r) {
+          var res = null; try { res = JSON.parse(r.txt); } catch (e) {}
+          if (res && res.status === "success") return ok();
+          fail((res && (res.message || res.code || res.status)) || ("HTTP " + r.http));
         })
-        .catch(function () {
-          btn.disabled = false; btn.textContent = "Agendar recolección";
-          if (msg) msg.textContent = "No pudimos guardar tu solicitud. Te llevamos a WhatsApp con tus datos para agendarla.";
-          track("lead");
-          setTimeout(function () { location.href = wa; }, 900);
+        .catch(function (e) {
+          // El envío es un POST simple: si solo falló la lectura de la respuesta (CORS),
+          // Zoho ya lo recibió. Sin conexión sí es un error real.
+          if (navigator.onLine === false) return fail("sin conexión");
+          if (window.console) console.warn("Zoho FSM sin respuesta legible:", e);
+          ok();
         });
     });
   });
