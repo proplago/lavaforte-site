@@ -290,6 +290,19 @@
       dir.parentNode.appendChild(box); dir.setAttribute("autocomplete", "off");
       var tok = String(Date.now()) + Math.random().toString(36).slice(2), timer = null, last = "";
       var H = { "Content-Type": "application/json", "X-Goog-Api-Key": CONFIG.mapsKey };
+      // Colonia que trae Google → la elige en la lista (o la agrega si no está en la ruta).
+      var norm = function (t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^(col\.?|colonia|fracc\.?|fraccionamiento)\s+/, "").trim(); };
+      var setColonia = function (comps) {
+        var sel = form.elements.colonia, c = null;
+        ["sublocality_level_1", "sublocality", "neighborhood"].some(function (t) {
+          c = comps.filter(function (x) { return (x.types || []).indexOf(t) >= 0; })[0]; return !!c;
+        });
+        if (!sel || !c) return;
+        var name = c.longText || c.shortText, hit = null;
+        for (var i = 1; i < sel.options.length; i++) if (norm(sel.options[i].text) === norm(name)) hit = sel.options[i];
+        if (!hit) { hit = document.createElement("option"); hit.textContent = name; sel.insertBefore(hit, sel.options[sel.options.length - 1]); }
+        sel.value = hit.value || hit.textContent;
+      };
       dir.addEventListener("input", function () {
         clearTimeout(timer);
         var q = dir.value.trim();
@@ -307,13 +320,15 @@
               items.forEach(function (x) {
                 var li = document.createElement("li"); li.setAttribute("role", "option");
                 li.textContent = x.placePrediction.text.text;
+                var main = x.placePrediction.structuredFormat && x.placePrediction.structuredFormat.mainText ? x.placePrediction.structuredFormat.mainText.text : li.textContent;
                 li.addEventListener("mousedown", function (e) {
                   e.preventDefault();
-                  dir.value = li.textContent; box.hidden = true;
+                  dir.value = main; box.hidden = true;
                   fetch("https://places.googleapis.com/v1/places/" + x.placePrediction.placeId + "?sessionToken=" + tok,
-                        { headers: { "X-Goog-Api-Key": CONFIG.mapsKey, "X-Goog-FieldMask": "location" } })
+                        { headers: { "X-Goog-Api-Key": CONFIG.mapsKey, "X-Goog-FieldMask": "location,addressComponents" } })
                     .then(function (r) { return r.json(); })
                     .then(function (pl) {
+                      setColonia(pl.addressComponents || []);
                       if (!pl.location) return;
                       geoIn.value = "https://maps.google.com/?q=" + pl.location.latitude.toFixed(6) + "," + pl.location.longitude.toFixed(6);
                       geoBtn.textContent = "📍 Ubicación guardada";
@@ -347,12 +362,13 @@
       // FSM pide correo; si no lo dan, uno interno ligado al teléfono.
       fd.set("Email", v("correo") || ("wa" + tel + "@sin-correo.lavaforte.com.mx"));
       fd.set("Phone", tel);
-      fd.set("Service_Street_1", v("direccion"));
+      var calle = v("direccion") + (v("referencias") ? " · " + v("referencias") : "");
+      fd.set("Service_Street_1", calle);
       fd.set("Service_Street_2", v("colonia"));
       fd.set("Service_City", "León");
       fd.set("Service_State", "Guanajuato");
       fd.set("Service_Country", "México");
-      fd.set("Billing_Street_1", v("direccion"));
+      fd.set("Billing_Street_1", calle);
       fd.set("Billing_City", "León");
       fd.set("Billing_State", "Guanajuato");
       fd.set("Billing_Country", "México");
