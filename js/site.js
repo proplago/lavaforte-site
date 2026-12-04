@@ -386,7 +386,7 @@
       var hora = v("horario"), h = parseInt(hora, 10);
       var parts = v("nombre").split(/\s+/), first = parts[0], last = parts.length > 1 ? parts.pop() : parts[0];
       var fd = new FormData();
-      fd.set("Summary", "Recolección a domicilio · " + v("colonia") + " · " + dia + " " + hora);
+      fd.set("Summary", "Recolección a domicilio · " + v("colonia") + " · " + dia + " " + hora + (v("pago") ? " · Pago: " + v("pago") : ""));
       fd.set("Contact_Firstname", parts.length && last !== parts[0] ? parts.join(" ") : "");
       fd.set("Contact_Lastname", last);
       // FSM pide correo; si no lo dan, uno interno ligado al teléfono.
@@ -404,7 +404,7 @@
       fd.set("Billing_Country", "México");
       fd.set("Preferred_Date_1", v("fecha"));
       fd.set("Preferred_Time", h < 12 ? "Morning" : h < 16 ? "Afternoon" : "Evening");
-      fd.set("Preference_Note", ((v("ubicacion") ? "Mapa: " + v("ubicacion") + " · " : "") + "Horario: " + hora + ". Servicio: " + v("servicio") + "." + (v("notas") ? " Notas: " + v("notas") : "")).slice(0, 250));
+      fd.set("Preference_Note", ((v("pago") ? "Pago: " + v("pago") + ". " : "") + (v("ubicacion") ? "Mapa: " + v("ubicacion") + " · " : "") + "Horario: " + hora + ". Servicio: " + v("servicio") + "." + (v("notas") ? " Notas: " + v("notas") : "")).slice(0, 250));
       fd.set("Territory", "40916000000351182");
       fd.set("fsmUniqueKey", "");
       fd.set("timeZoneOffset", new Date().getTimezoneOffset());
