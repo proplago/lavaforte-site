@@ -417,6 +417,7 @@ FAQ_INDEX = [
 FAQ_DOMICILIO = [
     ("¿Cuánto cuesta la lavandería a domicilio?", "$30 por kilo, lavada, seca y doblada, con pedido mínimo de $300 por recolección. Pesamos tu ropa en sucursal y te confirmamos el total por WhatsApp antes de entregarla."),
     ("¿Qué días y a qué hora pasan?", "De lunes a sábado, de 10:00 a 18:00. Al agendar eliges el día y un rango de dos horas; te avisamos por WhatsApp antes de llegar."),
+    ("¿En cuánto tiempo me regresan mi ropa?", "En 24 horas, de lunes a sábado, contadas desde que la recogemos. Edredones, tintorería, planchado y pedidos muy grandes pueden tardar más; si es tu caso, te avisamos al confirmar."),
     ("¿A qué colonias llegan?", "Recorremos el centro y el poniente de León: Arbide, Obrera, Hidalgo, Michoacán, Futurama Monterrey, Los Paraísos, Panorama, Del Moral, Valle de León, Buenaventura, Lagunillas, Valle del Campestre y colonias cercanas. Si la tuya no aparece, pregúntanos por WhatsApp."),
     ("¿También recogen edredones, planchado o tintorería?", "Sí. Edredones de individual a king desde $85, tintorería desde $60 por prenda y planchado por docena o por pieza."),
 ]
@@ -495,7 +496,7 @@ PAGES = [
     dict(file="servicio-a-domicilio.html", nav="clientes", strip=None, dock=("Agendar", "agendar-recoleccion.html"), og_image="encargo-doblado", body=page_domicilio, conv="domicilio",
          wa="Hola Lavaforte, quiero agendar una recolección a domicilio. Mi colonia es: ",
          title="Lavandería a domicilio en León | Recolección y entrega | Lavaforte",
-         desc="Lavandería a domicilio en León: pasamos por tu ropa y te la regresamos lavada, seca y doblada. $30/kg, de lunes a sábado. Agenda en línea.",
+         desc="Lavandería a domicilio en León: pasamos por tu ropa y te la regresamos lavada, seca y doblada. $30/kg, entrega en 24 h, de lunes a sábado. Agenda en línea.",
          schema=lambda: [ORG, {"@type": "Service", "name": "Lavandería a domicilio: recolección y entrega", "serviceType": "Lavado de ropa por kilo con recolección y entrega a domicilio",
                                 "description": "Recogemos tu ropa en casa, la lavamos, secamos y doblamos, y te la entregamos. Lunes a sábado en León. Edredones, planchado y tintorería.",
                                 "provider": {"@id": SITE + "#org"}, "areaServed": {"@type": "City", "name": "León, Guanajuato"},
