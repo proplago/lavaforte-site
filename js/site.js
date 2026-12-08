@@ -21,9 +21,8 @@
     // páginas de lavandería; "direcciones" = clic en "Cómo llegar".
     ads: { id: "AW-11035918867", labels: { kiosoft: "CGm_CIPp2LYdEJOEq44p", tecnico: "SGtNCIbp2LYdEJOEq44p",
                                           clientes: "_oCMCPenm8AdEJOEq44p", direcciones: "LnBkCPqnm8AdEJOEq44p",
-                                          // Pendiente: crear la conversión "WhatsApp domicilio" en Ads y poner su label.
-                                          // Mientras esté vacío, la página de domicilio cuenta como "clientes".
-                                          domicilio: "" } },
+                                          // "Solicitud domicilio": agenda enviada o WhatsApp desde las páginas de domicilio.
+                                          domicilio: "RVLuCJ7I4sQdEJOEq44p" } },
     ga4: "G-GWDD6KWV5D",
     // Meta: Pixel en el navegador + API de conversiones (servidor) con el mismo
     // event_id para que Meta no cuente doble. Pixel vacío = no se carga nada.
@@ -50,7 +49,23 @@
   var IS_DIRECT = PAGE.line === "directo" && !!CONFIG.whatsappDirect;
   var WA_NUMBER = IS_DIRECT ? CONFIG.whatsappDirect : CONFIG.whatsapp;
   var WA_DISPLAY = IS_DIRECT ? CONFIG.whatsappDirectDisplay : CONFIG.whatsappDisplay;
+  // Origen de la visita (anuncio): se guarda al llegar con gclid/utm y se
+  // conserva al pasar de página (p. ej. de la landing a la agenda), para que el
+  // WhatsApp y la solicitud de Zoho digan de dónde vino el cliente.
+  var ORIGEN = (function () {
+    var q = new URLSearchParams(location.search), o = "";
+    if (q.get("gclid") || q.get("gbraid") || q.get("wbraid") || (q.get("utm_source") === "google" && q.get("utm_medium") === "cpc")) o = "Google Ads";
+    else if (q.get("fbclid") || /^(facebook|instagram|meta|fb|ig)$/i.test(q.get("utm_source") || "")) o = "Facebook/Instagram";
+    else if (q.get("utm_source")) o = q.get("utm_source");
+    if (o && q.get("utm_campaign")) o += " (" + q.get("utm_campaign") + ")";
+    try {
+      if (o) sessionStorage.setItem("lf_origen", o);
+      else o = sessionStorage.getItem("lf_origen") || "";
+    } catch (e) {}
+    return o.slice(0, 60);
+  })();
   function waLink(text) {
+    if (text && ORIGEN) text += "\n(Ref: " + ORIGEN + ")";
     return "https://wa.me/" + WA_NUMBER + (text ? "?text=" + encodeURIComponent(text) : "");
   }
 
@@ -404,7 +419,7 @@
       fd.set("Billing_Country", "México");
       fd.set("Preferred_Date_1", v("fecha"));
       fd.set("Preferred_Time", h < 12 ? "Morning" : h < 16 ? "Afternoon" : "Evening");
-      fd.set("Preference_Note", ((v("pago") ? "Pago: " + v("pago") + ". " : "") + (v("ubicacion") ? "Mapa: " + v("ubicacion") + " · " : "") + "Horario: " + hora + ". Servicio: " + v("servicio") + "." + (v("notas") ? " Notas: " + v("notas") : "")).slice(0, 250));
+      fd.set("Preference_Note", ((ORIGEN ? "Origen: " + ORIGEN + " · " : "") + (v("pago") ? "Pago: " + v("pago") + ". " : "") + (v("ubicacion") ? "Mapa: " + v("ubicacion") + " · " : "") + "Horario: " + hora + ". Servicio: " + v("servicio") + "." + (v("notas") ? " Notas: " + v("notas") : "")).slice(0, 250));
       fd.set("Territory", "40916000000351182");
       fd.set("fsmUniqueKey", "");
       fd.set("timeZoneOffset", new Date().getTimezoneOffset());
