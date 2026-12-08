@@ -24,6 +24,7 @@ WA_DISPLAY = "477 907 5087"
 # Línea directa de Fernando (KioSoft y servicio técnico). Debe coincidir con CONFIG.whatsappDirect en js/site.js.
 WA_DIRECT_DISPLAY = "477 729 0604"
 WA_DIRECT_TEL = "+52 477 729 0604"
+WA_DIRECT = "524777290604"
 # Tipos de página (conv) cuyos contactos van a la línea directa.
 DIRECT_LINES = {"kiosoft", "tecnico"}
 REMOTE = "--remote-images" in sys.argv
@@ -587,6 +588,8 @@ def build():
         direct = p.get("conv") in DIRECT_LINES
         page = json.dumps({"line": "directo" if direct else "general", "conv": p.get("conv", ""), "branch": p.get("branch", "")})
         out = HEAD % dict(page=page, robots="noindex, follow" if p.get("noindex") else "index, follow, max-image-preview:large", title=html.escape(p["title"]), desc=html.escape(p["desc"]), url=url, og=og_url, ld=ld) + h + p["body"]() + footer.replace("{{WA}}", html.escape(p["wa"])).replace("{{WA_DISPLAY}}", WA_DIRECT_DISPLAY if direct else WA_DISPLAY).replace("{{DOCK_LABEL}}", p.get("dock", ("Sucursales", "index.html#sucursales"))[0]).replace("{{DOCK_HREF}}", p.get("dock", ("Sucursales", "index.html#sucursales"))[1])
+        if direct:  # enlaces fijos (sin JS) también a la línea directa; site.js hace lo mismo al cargar
+            out = out.replace("https://wa.me/" + WA, "https://wa.me/" + WA_DIRECT)
         # Versión por contenido: el navegador no se queda con CSS/JS viejos tras publicar.
         out = out.replace('href="css/site.css"', 'href="css/site.css?v=%s"' % ASSET_V["css"]).replace('src="js/site.js"', 'src="js/site.js?v=%s"' % ASSET_V["js"])
         open(os.path.join(ROOT, p["file"]), "w").write(out)
