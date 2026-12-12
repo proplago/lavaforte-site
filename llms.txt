@@ -1,6 +1,6 @@
 # Lavaforte Lavanderías
 
-> Lavaforte es una cadena de lavanderías de autoservicio en León, Guanajuato, México. Sus clientes pagan las lavadoras y secadoras con la app KioSoft Wash. También ofrece lavado por encargo, planchado, edredones y tintorería. Además repara equipo de lavandería para hoteles, hospitales y lavanderías de autoservicio en León, e instala el sistema de cobro por app KioSoft en lavanderías de todo México.
+> Lavaforte es una cadena de lavanderías de autoservicio en León, Guanajuato, México. Sus clientes pagan las lavadoras y secadoras con la app KioSoft Wash. También ofrece lavado por encargo, planchado, edredones y tintorería. Además repara equipo de lavandería para hoteles, hospitales y lavanderías de autoservicio en León, e instala el sistema de cobro por app KioSoft en lavanderías, máquinas vending, autolavados, despachadoras de agua y juegos de todo México.
 
 ## Datos clave
 - Pago del autoservicio: con la app KioSoft Wash, gratis en App Store (https://apps.apple.com/mx/app/kiosoft-wash/id6458121942) y Google Play (https://play.google.com/store/apps/details?id=com.kiosoft.kiosoftwash). El saldo se recarga en la app o en mostrador. Bono de recarga: $150 → $165, $250 → $290, $350 → $420, $500 → $625, $700 → $910 (hasta 30% extra). Recarga mínima $100. El saldo no vence y sirve en todas las sucursales.
@@ -26,8 +26,8 @@
 - [Hospitales y clínicas](https://www.lavaforte.com.mx/reparacion-lavanderia-hospitales.html): atención prioritaria y reporte documentado de cada servicio.
 - [Lavanderías de autoservicio](https://www.lavaforte.com.mx/reparacion-lavanderia-autoservicio.html): lavadoras, secadoras y lectores de pago.
 
-## KioSoft (todo México)
-- [Instalación de KioSoft by PayRange](https://www.lavaforte.com.mx/kiosoft.html): KioSoft es un sistema de cobro para lavanderías de autoservicio: un lector en cada lavadora y secadora y una app donde los clientes pagan y recargan saldo con bono; el personal también puede recargar saldo en mostrador. Lavaforte lo usa en sus propias lavanderías y lo instala y configura para otros dueños en todo México. KioSoft ahora forma parte de PayRange y se conoce como KioSoft by PayRange. Lavaforte es instalador independiente; KioSoft y PayRange son marcas de su fabricante. Cotizaciones de KioSoft: WhatsApp +52 477 729 0604 (línea directa).
+## Cobro sin cajero con KioSoft (todo México)
+- [Instalación de KioSoft by PayRange](https://www.lavaforte.com.mx/kiosoft.html): KioSoft es un sistema de cobro para máquinas desatendidas: un lector en cada máquina y una app donde los clientes pagan y recargan saldo con bono. Funciona en lavanderías de autoservicio, máquinas vending, autolavados, despachadoras de agua y juegos. Lavaforte lo usa en sus propias lavanderías y lo instala y configura para otros negocios en todo México. KioSoft ahora forma parte de PayRange y se conoce como KioSoft by PayRange. Lavaforte es instalador independiente; KioSoft y PayRange son marcas de su fabricante. Cotizaciones de KioSoft: WhatsApp +52 477 729 0604 (línea directa).
 
 ## Inversionistas
 - [Invierte en lavanderías](https://www.lavaforte.com.mx/inversionistas.html): Lavaforte busca ubicación, instala, abre y opera lavanderías de autoservicio con cobro por app; el inversionista recibe un reporte mensual de ingresos, gastos y utilidad. Información descriptiva, no es una oferta pública de valores.
