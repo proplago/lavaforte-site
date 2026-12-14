@@ -52,6 +52,10 @@ IMAGES = {  # nombre local → archivo generado en Higgsfield
     "planchado": "hf_20261110_001918_4d06b1d2-4c39-4d94-8c65-61c84c9abe0d.png",
     "edredones": "hf_20261110_001918_407bc8f5-6198-4d4d-9071-442688f5f1b9.png",
     "tintoreria": "hf_20261110_001918_94e6e90e-4e8b-4b14-b2e0-2873810f33e6.png",
+    "autolavado-app": "hf_20261214_190224_48e0b5a5-cfd1-4205-9af5-824d28616297.png",
+    "agua-app": "hf_20261214_190223_686d9c0e-88f9-471e-b1dc-286f65d05d24.png",
+    "vending-app": "hf_20261214_190224_a87b3f22-616c-4d46-802b-b129e7abb7a1.png",
+    "juegos-app": "hf_20261214_190434_1ded6116-23f6-4307-8152-cb718bd3db98.png",
 }
 def imgs(text):
     return re.sub(r"\{\{IMG:([a-z-]+)\}\}", lambda m: img(m.group(1)), text)
@@ -431,9 +435,9 @@ FAQ_TECNICO = [
 ]
 FAQ_KIOSOFT = [
     ("¿Qué es KioSoft by PayRange?", "KioSoft by PayRange es un sistema de cobro para máquinas desatendidas: un lector en cada máquina y una app donde los clientes pagan y recargan saldo. Funciona en lavanderías, vending, autolavados, despachadoras de agua y juegos."),
-    ("¿Funciona con mis máquinas?", "Funciona con la mayoría de los equipos que hoy arrancan con monedas o fichas. En el diagnóstico confirmamos marca y modelo antes de cotizar."),
+    ("¿Funciona con mis máquinas?", "Funciona con la mayoría de los equipos de autoservicio. En el diagnóstico confirmamos marca y modelo antes de cotizar."),
     ("¿Mis clientes tienen que descargar una app?", "Sí. La descarga toma un minuto. En el lanzamiento te damos material para que tus clientes la usen desde el primer día."),
-    ("¿Puedo seguir cobrando en efectivo?", "Depende del equipo. En muchas máquinas puedes dejar las monedas y sumar el pago por app. Si tienes mostrador, tu personal puede recargar saldo a quien lo pida."),
+    ("¿Puedo seguir cobrando en efectivo?", "Depende del equipo. En muchas máquinas el pago por app se suma a la forma de cobro que ya tienen. Si tienes mostrador, tu personal puede recargar saldo a quien lo pida."),
     ("¿Esto me ahorra cumplir con la ley laboral?", "No. Te ahorra horas de personal dedicadas a cobrar. Quien siga trabajando contigo se rige por la ley como siempre."),
     ("¿Cuánto tarda la instalación?", "Depende del número de máquinas. La programamos para no frenar tu operación y te damos el calendario en la propuesta."),
     ("¿Trabajan en todo México?", "Sí. La configuración de precios y promociones la hacemos a distancia, y la instalación en sitio se agenda en tu ciudad."),
