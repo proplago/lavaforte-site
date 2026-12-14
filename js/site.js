@@ -534,6 +534,33 @@
     calc();
   });
 
+  // Calculadora "cobro sin cajero": costo de tener a alguien cobrando
+  document.querySelectorAll("[data-calc-staff]").forEach(function (f) {
+    var out = f.querySelector("[data-calc-out]"), det = f.querySelector("[data-calc-detail]"), wa = f.querySelector("[data-calc-wa]");
+    function money(n) { return "$" + Math.round(n).toLocaleString("es-MX"); }
+    function calc() {
+      var h = Math.min(24, +f.horas.value || 0), d = Math.min(7, +f.dias.value || 0), s = +f.sueldo.value || 0, j = +f.jornada.value || 46;
+      var pers = Math.ceil((h * d) / j), t = pers * s * 30.4 * 1.35;
+      out.textContent = money(t);
+      det.textContent = pers + (pers === 1 ? " persona" : " personas") + " para cubrir " + h + " h al día, " + d + " días, con jornada de " + j + " h. Incluye prestaciones e IMSS estimados en 35%. Es un aproximado.";
+      wa.href = waLink("Hola Lavaforte, quiero cobrar sin cajero con KioSoft. Abro " + h + " h al día, " + d + " días; hoy cobrar me cuesta unos " + money(t) + " al mes.");
+      wa.target = "_blank"; wa.rel = "noopener";
+    }
+    f.addEventListener("input", calc);
+    f.addEventListener("change", calc);
+    f.addEventListener("submit", function (e) { e.preventDefault(); });
+    calc();
+  });
+
+  // Botones por giro: preseleccionan el giro en el formulario de cotización
+  document.querySelectorAll("[data-giro]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var sel = document.querySelector("#cotiza select[name=giro]"), g = a.getAttribute("data-giro");
+      if (!sel) return;
+      for (var i = 0; i < sel.options.length; i++) if (sel.options[i].text === g) sel.selectedIndex = i;
+    });
+  });
+
   var y = document.querySelectorAll("[data-year]");
   y.forEach(function (n) { n.textContent = new Date().getFullYear(); });
 })();
