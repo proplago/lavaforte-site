@@ -543,7 +543,7 @@
       var pers = Math.ceil((h * d) / j), t = pers * s * 30.4 * 1.35;
       out.textContent = money(t);
       det.textContent = pers + (pers === 1 ? " persona" : " personas") + " para cubrir " + h + " h al día, " + d + " días, con jornada de " + j + " h. Incluye prestaciones e IMSS estimados en 35%. Es un aproximado.";
-      wa.href = waLink("Hola Lavaforte, quiero cobrar sin cajero con KioSoft. Abro " + h + " h al día, " + d + " días; hoy cobrar me cuesta unos " + money(t) + " al mes.");
+      wa.href = waLink("Hola Lavaforte, quiero cobrar sin cajero con KioSoft en mi lavandería. Abro " + h + " h al día, " + d + " días; hoy cobrar me cuesta unos " + money(t) + " al mes.");
       wa.target = "_blank"; wa.rel = "noopener";
     }
     f.addEventListener("input", calc);
