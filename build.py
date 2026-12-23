@@ -79,7 +79,7 @@ WAVE = '''<svg class="hero__wave" viewBox="0 0 816 120" preserveAspectRatio="non
 
 STRIPS = {
     "tecnico": '<div class="promo-strip"><a href="servicio-tecnico.html">¿Hotel, hospital o lavandería? <b>Reparamos tu equipo de lavandería</b> en León <span class="arrow" aria-hidden="true">→</span></a></div>',
-    "kiosoft": '<div class="promo-strip"><a href="kiosoft.html">¿Tienes lavandería, vending o autolavado? <b>Instalamos KioSoft by PayRange</b>: tu negocio cobra sin cajero <span class="arrow" aria-hidden="true">→</span></a></div>',
+    "kiosoft": '<div class="promo-strip"><a href="kiosoft.html">¿Tienes lavandería? <b>Instalamos KioSoft by PayRange</b>: tu lavandería cobra sin cajero <span class="arrow" aria-hidden="true">→</span></a></div>',
     None: "",
 }
 
@@ -434,7 +434,8 @@ FAQ_TECNICO = [
     ("¿Cómo se cobra el servicio?", "Pagas cada servicio: la visita de diagnóstico y, si apruebas la cotización, la reparación y las refacciones. Todo con factura."),
 ]
 FAQ_KIOSOFT = [
-    ("¿Qué es KioSoft by PayRange?", "KioSoft by PayRange es un sistema de cobro para máquinas desatendidas: un lector en cada máquina y una app donde los clientes pagan y recargan saldo. Funciona en lavanderías, vending, autolavados, despachadoras de agua y juegos."),
+    ("¿Qué es KioSoft by PayRange?", "KioSoft by PayRange es un sistema de cobro para máquinas desatendidas: un lector en cada máquina y una app donde los clientes pagan y recargan saldo. Hoy lo instalamos en lavanderías de autoservicio."),
+    ("¿Lo instalan en vending, autolavados o purificadoras?", "Próximamente. Por ahora solo instalamos KioSoft en lavanderías de autoservicio."),
     ("¿Funciona con mis máquinas?", "Funciona con la mayoría de los equipos de autoservicio. En el diagnóstico confirmamos marca y modelo antes de cotizar."),
     ("¿Mis clientes tienen que descargar una app?", "Sí. La descarga toma un minuto. En el lanzamiento te damos material para que tus clientes la usen desde el primer día."),
     ("¿Puedo seguir cobrando en efectivo?", "Depende del equipo. En muchas máquinas el pago por app se suma a la forma de cobro que ya tienen. Si tienes mostrador, tu personal puede recargar saldo a quien lo pida."),
@@ -442,7 +443,7 @@ FAQ_KIOSOFT = [
     ("¿Cuánto tarda la instalación?", "Depende del número de máquinas. La programamos para no frenar tu operación y te damos el calendario en la propuesta."),
     ("¿Trabajan en todo México?", "Sí. La configuración de precios y promociones la hacemos a distancia, y la instalación en sitio se agenda en tu ciudad."),
     ("¿KioSoft y PayRange son lo mismo?", "Sí. KioSoft ahora forma parte de PayRange. Por eso hoy se le conoce como KioSoft by PayRange. Instalamos y configuramos sus lectores y su app de pago."),
-    ("¿Lavaforte es KioSoft?", "No. Lavaforte opera lavanderías de autoservicio en León y usa KioSoft en ellas. Instalamos y configuramos KioSoft (PayRange) para otros negocios; KioSoft y PayRange son marcas de su fabricante."),
+    ("¿Lavaforte es KioSoft?", "No. Lavaforte opera lavanderías de autoservicio en León y usa KioSoft en ellas. Instalamos y configuramos KioSoft (PayRange) en otras lavanderías; KioSoft y PayRange son marcas de su fabricante."),
 ]
 FAQ_INV = [
     ("¿Cuánto se necesita para invertir?", "Depende del tamaño del local y del número de equipos. Te compartimos los escenarios en el dossier y en una reunión uno a uno."),
@@ -516,14 +517,14 @@ PAGES = [
          title="Agenda tu recolección a domicilio | Lavaforte",
          desc="Elige día y horario y pasamos por tu ropa. Lavandería a domicilio en León, de lunes a sábado, $30/kg.",
          schema=lambda: [ORG, crumbs(("Inicio", ""), ("Servicio a domicilio", "servicio-a-domicilio.html"), ("Agendar recolección", "agendar-recoleccion.html"))], priority="0.5"),
-    dict(file="kiosoft.html", nav="kiosoft", strip=None, dock=("Cotizar", "#cotiza"), og_image="hero-kiosoft", body=page_kiosoft, conv="kiosoft", wa="Hola Lavaforte, quiero cotizar la instalación de KioSoft en mi negocio.",
-         title="Cobro sin cajero con KioSoft by PayRange: lavanderías, vending y autolavados | Lavaforte",
-         desc="Instalamos KioSoft by PayRange en todo México: lavanderías, máquinas vending, autolavados, despachadoras de agua y juegos. Tus clientes pagan desde la app y tu negocio vende las 24 h sin cajero.",
+    dict(file="kiosoft.html", nav="kiosoft", strip=None, dock=("Cotizar", "#cotiza"), og_image="hero-kiosoft", body=page_kiosoft, conv="kiosoft", wa="Hola Lavaforte, quiero cotizar la instalación de KioSoft en mi lavandería.",
+         title="KioSoft by PayRange para lavanderías: cobro sin cajero | Lavaforte",
+         desc="Instalamos KioSoft by PayRange en lavanderías de autoservicio de todo México. Tus clientes pagan desde la app, recargan saldo con bono y tu lavandería vende las 24 h sin cajero.",
          schema=lambda: [ORG, {"@type": "Service", "name": "Instalación y configuración de KioSoft by PayRange: cobro sin cajero",
-                                "serviceType": "Sistema de cobro por app para máquinas desatendidas", "description": "Instalación de lectores KioSoft en lavadoras, secadoras, máquinas vending, autolavados, despachadoras de agua y juegos; configuración de la app de pago, recargas con bono y precios. Lavaforte es instalador; KioSoft es marca de su fabricante.", "provider": {"@id": SITE + "#org"},
+                                "serviceType": "Sistema de cobro por app para lavanderías de autoservicio", "description": "Instalación de lectores KioSoft en lavadoras y secadoras de lavanderías de autoservicio; configuración de la app de pago, recargas con bono y precios. Lavaforte es instalador; KioSoft es marca de su fabricante.", "provider": {"@id": SITE + "#org"},
                                 "availableChannel": {"@type": "ServiceChannel", "name": "WhatsApp", "servicePhone": {"@type": "ContactPoint", "telephone": WA_DIRECT_TEL, "contactType": "sales", "contactOption": "WhatsApp", "availableLanguage": "es", "areaServed": "MX"}},
                                 "areaServed": {"@type": "Country", "name": "México"}},
-                          faq_schema(FAQ_KIOSOFT), crumbs(("Inicio", ""), ("Cobro sin cajero", "kiosoft.html"))], priority="0.9"),
+                          faq_schema(FAQ_KIOSOFT), crumbs(("Inicio", ""), ("KioSoft para lavanderías", "kiosoft.html"))], priority="0.9"),
     dict(file="inversionistas.html", nav="inversion", strip="kiosoft", dock=("Dossier", "#contacto"), og_image="hero-inversion", body=page_inv, wa="Hola Lavaforte, me interesa invertir.",
          title="Invierte en lavanderías de autoservicio | Lavaforte",
          desc="Lavaforte desarrolla y opera lavanderías de autoservicio con cobro por app en León. Conoce el modelo de inversión y pide el dossier.",
